@@ -12,9 +12,18 @@ namespace QuickPos.Components;
 public class CustomerRecord
 {
     public int Sno { get; set; }
+    public int Id { get; set; }
     public string CustCode { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
+    public string Address { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string CustomerType { get; set; } = "Retail";
+    public string GstNo { get; set; } = string.Empty;
+    public string PanNo { get; set; } = string.Empty;
+    public decimal CreditLimit { get; set; }
+    public int CreditDays { get; set; }
+    public string Comments { get; set; } = string.Empty;
 }
 
 public partial class CustomerLookupOverlay : UserControl

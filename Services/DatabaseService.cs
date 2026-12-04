@@ -124,6 +124,20 @@ public static class DatabaseService
                 Id INTEGER PRIMARY KEY AUTOINCREMENT,
                 Name TEXT NOT NULL UNIQUE
             );
+
+            CREATE TABLE IF NOT EXISTS ItemMaster (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Code TEXT NOT NULL,
+                Name TEXT NOT NULL,
+                Alias TEXT NOT NULL DEFAULT '',
+                Rate REAL NOT NULL DEFAULT 0,
+                Gst TEXT NOT NULL DEFAULT '5%',
+                Barcode TEXT NOT NULL DEFAULT '',
+                Size TEXT NOT NULL DEFAULT '',
+                HsnCode TEXT NOT NULL DEFAULT '',
+                Brand TEXT NOT NULL DEFAULT '',
+                Style TEXT NOT NULL DEFAULT ''
+            );
         ";
         cmd.ExecuteNonQuery();
 
@@ -189,6 +203,28 @@ public static class DatabaseService
                 using var alterCmd2 = conn.CreateCommand();
                 alterCmd2.CommandText = sql;
                 alterCmd2.ExecuteNonQuery();
+            }
+            catch { }
+        }
+
+        string[] customerAlterCols =
+        [
+            "ALTER TABLE Customers ADD COLUMN Address TEXT NOT NULL DEFAULT '';",
+            "ALTER TABLE Customers ADD COLUMN Email TEXT NOT NULL DEFAULT '';",
+            "ALTER TABLE Customers ADD COLUMN CustomerType TEXT NOT NULL DEFAULT 'Retail';",
+            "ALTER TABLE Customers ADD COLUMN GstNo TEXT NOT NULL DEFAULT '';",
+            "ALTER TABLE Customers ADD COLUMN PanNo TEXT NOT NULL DEFAULT '';",
+            "ALTER TABLE Customers ADD COLUMN CreditLimit REAL NOT NULL DEFAULT 0;",
+            "ALTER TABLE Customers ADD COLUMN CreditDays INTEGER NOT NULL DEFAULT 0;",
+            "ALTER TABLE Customers ADD COLUMN Comments TEXT NOT NULL DEFAULT '';"
+        ];
+        foreach (string sql in customerAlterCols)
+        {
+            try
+            {
+                using var alterCust = conn.CreateCommand();
+                alterCust.CommandText = sql;
+                alterCust.ExecuteNonQuery();
             }
             catch { }
         }
@@ -258,7 +294,10 @@ public static class DatabaseService
         conn.Open();
 
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT CustCode, Name, Phone FROM Customers ORDER BY Name COLLATE NOCASE ASC;";
+        cmd.CommandText = @"
+            SELECT Id, CustCode, Name, Phone, Address, Email, CustomerType, GstNo, PanNo, CreditLimit, CreditDays, Comments
+            FROM Customers
+            ORDER BY Name COLLATE NOCASE ASC;";
         using var reader = cmd.ExecuteReader();
 
         int sno = 1;
@@ -267,12 +306,106 @@ public static class DatabaseService
             list.Add(new CustomerRecord
             {
                 Sno = sno++,
-                CustCode = reader.GetString(0),
-                Name = reader.GetString(1),
-                Phone = reader.GetString(2)
+                Id = reader.GetInt32(0),
+                CustCode = reader.GetString(1),
+                Name = reader.GetString(2),
+                Phone = reader.GetString(3),
+                Address = reader.GetString(4),
+                Email = reader.GetString(5),
+                CustomerType = reader.GetString(6),
+                GstNo = reader.GetString(7),
+                PanNo = reader.GetString(8),
+                CreditLimit = Convert.ToDecimal(reader.GetDouble(9)),
+                CreditDays = reader.GetInt32(10),
+                Comments = reader.GetString(11)
             });
         }
         return list;
+    }
+
+    public static string GetNextCustomerCode()
+    {
+        EnsureInitialized();
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT IFNULL(MAX(Id), 0) + 1 FROM Customers;";
+        int next = Convert.ToInt32(cmd.ExecuteScalar() ?? 1);
+        return $"C{next:D3}";
+    }
+
+    public static void SaveCustomerMaster(CustomerRecord c)
+    {
+        EnsureInitialized();
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+
+        if (c.Id <= 0)
+        {
+            cmd.CommandText = @"
+                INSERT INTO Customers (CustCode, Name, Phone, Address, Email, CustomerType, GstNo, PanNo, CreditLimit, CreditDays, Comments)
+                VALUES ($custCode, $name, $phone, $address, $email, $customerType, $gstNo, $panNo, $creditLimit, $creditDays, $comments);";
+        }
+        else
+        {
+            cmd.CommandText = @"
+                UPDATE Customers
+                SET CustCode = $custCode,
+                    Name = $name,
+                    Phone = $phone,
+                    Address = $address,
+                    Email = $email,
+                    CustomerType = $customerType,
+                    GstNo = $gstNo,
+                    PanNo = $panNo,
+                    CreditLimit = $creditLimit,
+                    CreditDays = $creditDays,
+                    Comments = $comments
+                WHERE Id = $id;";
+            cmd.Parameters.AddWithValue("$id", c.Id);
+        }
+
+        cmd.Parameters.AddWithValue("$custCode", c.CustCode.Trim());
+        cmd.Parameters.AddWithValue("$name", c.Name.Trim());
+        cmd.Parameters.AddWithValue("$phone", c.Phone.Trim());
+        cmd.Parameters.AddWithValue("$address", c.Address.Trim());
+        cmd.Parameters.AddWithValue("$email", c.Email.Trim());
+        cmd.Parameters.AddWithValue("$customerType", string.IsNullOrWhiteSpace(c.CustomerType) ? "Retail" : c.CustomerType.Trim());
+        cmd.Parameters.AddWithValue("$gstNo", c.GstNo.Trim());
+        cmd.Parameters.AddWithValue("$panNo", c.PanNo.Trim());
+        cmd.Parameters.AddWithValue("$creditLimit", (double)Math.Max(0m, c.CreditLimit));
+        cmd.Parameters.AddWithValue("$creditDays", Math.Max(0, c.CreditDays));
+        cmd.Parameters.AddWithValue("$comments", c.Comments.Trim());
+        cmd.ExecuteNonQuery();
+    }
+
+    public static bool CustomerHasTransactions(string custCode, string customerName)
+    {
+        EnsureInitialized();
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            SELECT COUNT(*)
+            FROM Bills
+            WHERE ($custCode <> '' AND CustCode = $custCode COLLATE NOCASE)
+               OR ($name <> '' AND Customer = $name COLLATE NOCASE);";
+        cmd.Parameters.AddWithValue("$custCode", custCode.Trim());
+        cmd.Parameters.AddWithValue("$name", customerName.Trim());
+        long count = (long)(cmd.ExecuteScalar() ?? 0L);
+        return count > 0;
+    }
+
+    public static void DeleteCustomer(int id)
+    {
+        EnsureInitialized();
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "DELETE FROM Customers WHERE Id = $id;";
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.ExecuteNonQuery();
     }
 
     public static List<ProductItem> GetProducts()
@@ -355,7 +488,12 @@ public static class DatabaseService
         using var conn = new SqliteConnection(ConnectionString);
         conn.Open();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT IFNULL(MAX(Id), 0) + 101 FROM Products;";
+        cmd.CommandText = @"
+            SELECT MAX(c) FROM (
+                SELECT IFNULL(MAX(Id), 0) + 101 AS c FROM Products
+                UNION ALL
+                SELECT IFNULL(MAX(Id), 0) + 101 AS c FROM ItemMaster
+            );";
         var next = Convert.ToInt32(cmd.ExecuteScalar() ?? 101);
         return next.ToString();
     }
@@ -366,21 +504,143 @@ public static class DatabaseService
         using var conn = new SqliteConnection(ConnectionString);
         conn.Open();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT IFNULL(MAX(Id), 0) + 1 FROM Products;";
+        cmd.CommandText = @"
+            SELECT MAX(c) FROM (
+                SELECT IFNULL(MAX(Id), 0) + 1 AS c FROM Products
+                UNION ALL
+                SELECT IFNULL(MAX(Id), 0) + 1 AS c FROM ItemMaster
+            );";
         int next = Convert.ToInt32(cmd.ExecuteScalar() ?? 1);
         string candidate = $"20{next:D4}";
 
-        // Ensure uniqueness if custom barcodes were entered
+        // Ensure uniqueness across both ItemMaster and Products
         while (true)
         {
             using var chk = conn.CreateCommand();
-            chk.CommandText = "SELECT COUNT(*) FROM Products WHERE Barcode = $b;";
+            chk.CommandText = @"
+                SELECT (SELECT COUNT(*) FROM Products WHERE Barcode = $b)
+                     + (SELECT COUNT(*) FROM ItemMaster WHERE Barcode = $b);";
             chk.Parameters.AddWithValue("$b", candidate);
             long exists = (long)(chk.ExecuteScalar() ?? 0L);
             if (exists == 0) return candidate;
             next++;
             candidate = $"20{next:D4}";
         }
+    }
+
+    public static List<ProductItem> GetItemMaster()
+    {
+        EnsureInitialized();
+        var list = new List<ProductItem>();
+
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            SELECT m.Code, m.Name, m.Alias, IFNULL(p.Stock, 0), IFNULL(p.Rate, m.Rate), m.Gst,
+                   m.Barcode, m.Size, m.HsnCode, m.Brand, m.Style
+            FROM ItemMaster m
+            LEFT JOIN Products p ON p.Code = m.Code
+            ORDER BY m.Id ASC;";
+        using var reader = cmd.ExecuteReader();
+
+        int sno = 1;
+        while (reader.Read())
+        {
+            list.Add(new ProductItem
+            {
+                Sno = sno++,
+                Code = reader.GetString(0),
+                Name = reader.GetString(1),
+                Alias = reader.GetString(2),
+                Stock = (decimal)reader.GetDouble(3),
+                Rate = (decimal)reader.GetDouble(4),
+                Gst = reader.GetString(5),
+                Barcode = reader.GetString(6),
+                Size = reader.GetString(7),
+                HsnCode = reader.GetString(8),
+                Brand = reader.GetString(9),
+                Style = reader.GetString(10)
+            });
+        }
+        return list;
+    }
+
+    public static ProductItem? GetItemMasterByBarcodeOrCode(string codeOrBarcode)
+    {
+        EnsureInitialized();
+        string q = codeOrBarcode.Trim();
+        if (string.IsNullOrEmpty(q)) return null;
+
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            SELECT m.Code, m.Name, m.Alias, IFNULL(p.Stock, 0), IFNULL(p.Rate, m.Rate), m.Gst,
+                   m.Barcode, m.Size, m.HsnCode, m.Brand, m.Style
+            FROM ItemMaster m
+            LEFT JOIN Products p ON p.Code = m.Code
+            WHERE m.Barcode = $q COLLATE NOCASE
+               OR m.Code = $q COLLATE NOCASE
+               OR m.Alias = $q COLLATE NOCASE
+            LIMIT 1;";
+        cmd.Parameters.AddWithValue("$q", q);
+        using var reader = cmd.ExecuteReader();
+        if (reader.Read())
+        {
+            return new ProductItem
+            {
+                Sno = 1,
+                Code = reader.GetString(0),
+                Name = reader.GetString(1),
+                Alias = reader.GetString(2),
+                Stock = (decimal)reader.GetDouble(3),
+                Rate = (decimal)reader.GetDouble(4),
+                Gst = reader.GetString(5),
+                Barcode = reader.GetString(6),
+                Size = reader.GetString(7),
+                HsnCode = reader.GetString(8),
+                Brand = reader.GetString(9),
+                Style = reader.GetString(10)
+            };
+        }
+
+        return GetProductByBarcodeOrCode(q);
+    }
+
+    public static void AddItemMaster(
+        string code,
+        string name,
+        string alias,
+        decimal rate,
+        string gst = "5%",
+        string barcode = "",
+        string size = "",
+        string hsnCode = "",
+        string brand = "",
+        string style = "")
+    {
+        EnsureInitialized();
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            INSERT INTO ItemMaster (Code, Name, Alias, Rate, Gst, Barcode, Size, HsnCode, Brand, Style)
+            VALUES ($code, $name, $alias, $rate, $gst, $barcode, $size, $hsnCode, $brand, $style);";
+        cmd.Parameters.AddWithValue("$code", code);
+        cmd.Parameters.AddWithValue("$name", name);
+        cmd.Parameters.AddWithValue("$alias", alias);
+        cmd.Parameters.AddWithValue("$rate", (double)rate);
+        cmd.Parameters.AddWithValue("$gst", gst);
+        cmd.Parameters.AddWithValue("$barcode", barcode.Trim());
+        cmd.Parameters.AddWithValue("$size", size.Trim());
+        cmd.Parameters.AddWithValue("$hsnCode", hsnCode.Trim());
+        cmd.Parameters.AddWithValue("$brand", brand.Trim());
+        cmd.Parameters.AddWithValue("$style", style.Trim());
+        cmd.ExecuteNonQuery();
     }
 
     public static void AddProduct(
@@ -670,7 +930,7 @@ public static class DatabaseService
         string distributor,
         decimal amount,
         string narration,
-        IEnumerable<(string Code, string Name, int Qty, int Free, decimal PurRate, decimal NetAmt, string Barcode, string Size, string HsnCode)> items)
+        IEnumerable<(string Code, string Name, int Qty, int Free, decimal PurRate, decimal NetAmt, string Barcode, string Size, string HsnCode, decimal Selling, string Gst)> items)
     {
         EnsureInitialized();
         using var conn = new SqliteConnection(ConnectionString);
@@ -716,14 +976,66 @@ public static class DatabaseService
             }
 
             int addStock = Math.Max(0, it.Qty + it.Free);
-            if (addStock > 0)
+            long existsInProducts;
+            using (var chkCmd = conn.CreateCommand())
+            {
+                chkCmd.Transaction = tx;
+                chkCmd.CommandText = "SELECT COUNT(*) FROM Products WHERE Code = $code;";
+                chkCmd.Parameters.AddWithValue("$code", it.Code);
+                existsInProducts = (long)(chkCmd.ExecuteScalar() ?? 0L);
+            }
+
+            if (existsInProducts > 0)
             {
                 using var stockCmd = conn.CreateCommand();
                 stockCmd.Transaction = tx;
-                stockCmd.CommandText = "UPDATE Products SET Stock = Stock + $addQty WHERE Code = $code;";
+                stockCmd.CommandText = @"
+                    UPDATE Products
+                    SET Stock = Stock + $addQty,
+                        Rate = CASE WHEN $selling > 0 THEN $selling ELSE Rate END
+                    WHERE Code = $code;";
                 stockCmd.Parameters.AddWithValue("$addQty", addStock);
+                stockCmd.Parameters.AddWithValue("$selling", (double)it.Selling);
                 stockCmd.Parameters.AddWithValue("$code", it.Code);
                 stockCmd.ExecuteNonQuery();
+            }
+            else
+            {
+                // Copy item metadata from ItemMaster (if present) and insert into Products only when Purchase is saved
+                string alias = string.IsNullOrWhiteSpace(it.Size) ? it.Barcode : $"{it.Size}-{it.Barcode}";
+                string brand = string.Empty;
+                string style = string.Empty;
+                using (var metaCmd = conn.CreateCommand())
+                {
+                    metaCmd.Transaction = tx;
+                    metaCmd.CommandText = "SELECT Alias, Brand, Style FROM ItemMaster WHERE Code = $code LIMIT 1;";
+                    metaCmd.Parameters.AddWithValue("$code", it.Code);
+                    using var mr = metaCmd.ExecuteReader();
+                    if (mr.Read())
+                    {
+                        alias = mr.GetString(0);
+                        brand = mr.GetString(1);
+                        style = mr.GetString(2);
+                    }
+                }
+
+                using var insProdCmd = conn.CreateCommand();
+                insProdCmd.Transaction = tx;
+                insProdCmd.CommandText = @"
+                    INSERT INTO Products (Code, Name, Alias, Stock, Rate, Gst, Barcode, Size, HsnCode, Brand, Style)
+                    VALUES ($code, $name, $alias, $stock, $rate, $gst, $barcode, $size, $hsnCode, $brand, $style);";
+                insProdCmd.Parameters.AddWithValue("$code", it.Code);
+                insProdCmd.Parameters.AddWithValue("$name", it.Name);
+                insProdCmd.Parameters.AddWithValue("$alias", alias);
+                insProdCmd.Parameters.AddWithValue("$stock", (double)addStock);
+                insProdCmd.Parameters.AddWithValue("$rate", (double)it.Selling);
+                insProdCmd.Parameters.AddWithValue("$gst", string.IsNullOrWhiteSpace(it.Gst) ? "5%" : it.Gst);
+                insProdCmd.Parameters.AddWithValue("$barcode", it.Barcode);
+                insProdCmd.Parameters.AddWithValue("$size", it.Size);
+                insProdCmd.Parameters.AddWithValue("$hsnCode", it.HsnCode);
+                insProdCmd.Parameters.AddWithValue("$brand", brand);
+                insProdCmd.Parameters.AddWithValue("$style", style);
+                insProdCmd.ExecuteNonQuery();
             }
         }
 
@@ -1007,5 +1319,88 @@ public static class DatabaseService
         cmd.CommandText = $"INSERT OR IGNORE INTO {safeTable} (Name) VALUES ($name);";
         cmd.Parameters.AddWithValue("$name", clean);
         cmd.ExecuteNonQuery();
+    }
+
+    public sealed class SalesReportSummary
+    {
+        public string ReportDateText { get; set; } = string.Empty;
+        public decimal TodaySales { get; set; }
+        public decimal MonthSales { get; set; }
+        public decimal CashReceived { get; set; }
+        public decimal ReceivableCredit { get; set; }
+        public decimal SalesReturn { get; set; }
+        public decimal ReturnAdjusted { get; set; }
+        public int CancelledBillsCount { get; set; }
+        public int BillsSoldCount { get; set; }
+        public decimal NetSales => TodaySales - SalesReturn;
+        public decimal MarginOnNetSale { get; set; }
+        public decimal CashLocal { get; set; }
+        public decimal WalletLocal { get; set; }
+        public decimal AdvanceAdjusted { get; set; }
+        public decimal DueBillAmt { get; set; }
+        public decimal SalesReturnCash { get; set; }
+    }
+
+    public static SalesReportSummary GetSalesReportSummary(DateTime reportDate)
+    {
+        EnsureInitialized();
+        var summary = new SalesReportSummary
+        {
+            ReportDateText = reportDate.ToString("dd/MM/yyyy")
+        };
+
+        string dayStr = reportDate.ToString("dd/MM/yyyy");
+        string monthSuffix = $"/{reportDate:MM/yyyy}";
+
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT BillDate, Amount, TenderType, IsReturn FROM Bills;";
+        using var r = cmd.ExecuteReader();
+
+        while (r.Read())
+        {
+            string bDate = r.GetString(0);
+            decimal amt = Convert.ToDecimal(r.GetDouble(1));
+            string tender = r.IsDBNull(2) ? string.Empty : r.GetString(2);
+            bool isReturn = r.GetInt32(3) == 1;
+
+            bool isSameDay = string.Equals(bDate, dayStr, StringComparison.OrdinalIgnoreCase);
+            bool isSameMonth = bDate.EndsWith(monthSuffix, StringComparison.OrdinalIgnoreCase);
+
+            if (!isReturn && isSameMonth)
+                summary.MonthSales += amt;
+
+            if (!isSameDay) continue;
+
+            if (isReturn)
+            {
+                summary.SalesReturn += amt;
+                summary.SalesReturnCash += amt;
+            }
+            else
+            {
+                summary.TodaySales += amt;
+                summary.BillsSoldCount++;
+
+                if (tender.Contains("Cash", StringComparison.OrdinalIgnoreCase))
+                {
+                    summary.CashReceived += amt;
+                    summary.CashLocal += amt;
+                }
+                else if (tender.Contains("Credit", StringComparison.OrdinalIgnoreCase))
+                {
+                    summary.ReceivableCredit += amt;
+                    summary.DueBillAmt += amt;
+                }
+                else
+                {
+                    summary.WalletLocal += amt;
+                }
+            }
+        }
+
+        return summary;
     }
 }

@@ -323,7 +323,8 @@ public partial class QuickAddPurchaseItemOverlay : UserControl
             string itemName = string.IsNullOrWhiteSpace(sz) ? nameWithStyle : $"{nameWithStyle} ({sz})";
             string alias = string.IsNullOrWhiteSpace(sz) ? barcode : $"{sz}-{barcode}";
 
-            DatabaseService.AddProduct(code, itemName, alias, 0m, 0m, gst, barcode, sz, hsn, brand, st);
+            // Save to ItemMaster (added to Products only when Purchase Invoice is saved)
+            DatabaseService.AddItemMaster(code, itemName, alias, 0m, gst, barcode, sz, hsn, brand, st);
 
             created.Add(new QuickAddedPurchaseItem(
                 new ProductItem

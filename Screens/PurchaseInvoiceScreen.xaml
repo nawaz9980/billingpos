@@ -396,7 +396,7 @@
                     <DataGridTextColumn Header="HSN" Binding="{Binding HsnCode}" ElementStyle="{StaticResource CenterCellText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="64"/>
                     <DataGridTextColumn Header="Qty" Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="48"/>
                     <DataGridTextColumn Header="Free" Binding="{Binding Free, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="46"/>
-                    <DataGridTextColumn Header="Pur.Rate" Binding="{Binding PurRate, StringFormat='{}{0:F2}', UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="70"/>
+                    <DataGridTextColumn Header="Pur.Rate" Binding="{Binding PurRate, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="70"/>
                     <DataGridTextColumn Header="MRP" Binding="{Binding Mrp, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="64"/>
                     <DataGridTextColumn Header="Selling" Binding="{Binding Selling, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="66"/>
                     <DataGridTextColumn Header="Tax" Binding="{Binding GstPct, StringFormat='{}{0:0.##}%'}" ElementStyle="{StaticResource HideOnBlankCenterText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="52" IsReadOnly="True"/>
@@ -595,9 +595,10 @@
             </UniformGrid>
         </Border>
 
-        <!-- Product Lookup Overlay for Adding Items -->
+        <!-- Product Lookup Overlay for Adding Items (loads Item Master) -->
         <components:ProductLookupOverlay x:Name="PurchaseProductOverlay"
                                          Grid.RowSpan="4"
+                                         UseItemMaster="True"
                                          HorizontalAlignment="Right"
                                          VerticalAlignment="Bottom"
                                          Margin="0,0,10,48"

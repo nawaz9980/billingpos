@@ -217,6 +217,17 @@ public partial class PurchaseInvoiceScreen : UserControl
             GridPurchaseItems.SelectedCells.Clear();
             GridPurchaseItems.SelectedCells.Add(GridPurchaseItems.CurrentCell);
             GridPurchaseItems.BeginEdit();
+
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (Keyboard.FocusedElement is TextBox tb)
+                    tb.SelectAll();
+                else if (GridPurchaseItems.Columns[columnIndex].GetCellContent(row) is TextBox cellTb)
+                {
+                    cellTb.Focus();
+                    cellTb.SelectAll();
+                }
+            }, System.Windows.Threading.DispatcherPriority.Loaded);
         }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
@@ -272,7 +283,7 @@ public partial class PurchaseInvoiceScreen : UserControl
             return;
         }
 
-        var product = DatabaseService.GetProductByBarcodeOrCode(query);
+        var product = DatabaseService.GetItemMasterByBarcodeOrCode(query);
         if (product != null)
         {
             var existing = _items.FirstOrDefault(r =>
@@ -342,6 +353,8 @@ public partial class PurchaseInvoiceScreen : UserControl
 
     private void PrintBarcodes_Click(object sender, RoutedEventArgs e)
     {
+        GridPurchaseItems.CommitEdit(DataGridEditingUnit.Cell, true);
+        GridPurchaseItems.CommitEdit(DataGridEditingUnit.Row, true);
         var validRows = _items.Where(r => !r.IsBlank && !string.IsNullOrWhiteSpace(r.Code) && r.Qty > 0).ToList();
         if (validRows.Count == 0)
         {
@@ -456,6 +469,32 @@ public partial class PurchaseInvoiceScreen : UserControl
             }
         }
 
+        if (e.Key == Key.Up || e.Key == Key.Down)
+        {
+            var navCell = GridPurchaseItems.CurrentCell;
+            if (navCell.Item is PurchaseRow navRow && navCell.Column != null)
+            {
+                int navRowIdx = _items.IndexOf(navRow);
+                int navColIdx = GridPurchaseItems.Columns.IndexOf(navCell.Column);
+                int targetRowIdx = e.Key == Key.Up ? navRowIdx - 1 : navRowIdx + 1;
+
+                if (targetRowIdx >= 0 && targetRowIdx < _items.Count)
+                {
+                    e.Handled = true;
+                    GridPurchaseItems.CommitEdit(DataGridEditingUnit.Cell, true);
+                    GridPurchaseItems.CommitEdit(DataGridEditingUnit.Row, true);
+                    CalculateTotals();
+
+                    var targetRow = _items[targetRowIdx];
+                    if (targetRow.IsBlank)
+                        FocusBlankCodeCell();
+                    else
+                        FocusGridCell(targetRow, navColIdx);
+                }
+            }
+            return;
+        }
+
         if (e.Key != Key.Enter) return;
 
         var current = GridPurchaseItems.CurrentCell;
@@ -488,7 +527,7 @@ public partial class PurchaseInvoiceScreen : UserControl
                 return;
             }
 
-            var product = DatabaseService.GetProductByBarcodeOrCode(query);
+            var product = DatabaseService.GetItemMasterByBarcodeOrCode(query);
             if (product != null)
             {
                 OnProductSelected(product);
@@ -520,8 +559,12 @@ public partial class PurchaseInvoiceScreen : UserControl
         }
         else
         {
-            // End of row (Selling) -> move down to empty Code cell of trailing blank row
-            FocusBlankCodeCell();
+            // End of row (Selling) -> move to next loaded item (Qty) if present, else blank Code cell
+            int rowIdx = _items.IndexOf(row);
+            if (rowIdx >= 0 && rowIdx + 1 < _items.Count && !_items[rowIdx + 1].IsBlank)
+                FocusGridCell(_items[rowIdx + 1], 6);
+            else
+                FocusBlankCodeCell();
         }
     }
 
@@ -601,6 +644,10 @@ public partial class PurchaseInvoiceScreen : UserControl
 
     private void SavePurchase_Click(object sender, RoutedEventArgs e)
     {
+        GridPurchaseItems.CommitEdit(DataGridEditingUnit.Cell, true);
+        GridPurchaseItems.CommitEdit(DataGridEditingUnit.Row, true);
+        CalculateTotals();
+
         if (!ValidateHeaderBeforeItems()) return;
 
         var validItems = _items.Where(r => !r.IsBlank && !string.IsNullOrWhiteSpace(r.Code) && (r.Qty > 0 || r.Free > 0)).ToList();
@@ -623,7 +670,7 @@ public partial class PurchaseInvoiceScreen : UserControl
             distName,
             netAmt,
             TxtNarration.Text.Trim(),
-            validItems.Select(i => (i.Code, i.Name, i.Qty, i.Free, i.PurRate, i.NetAmt, i.Barcode, i.Size, i.HsnCode)));
+            validItems.Select(i => (i.Code, i.Name, i.Qty, i.Free, i.PurRate, i.NetAmt, i.Barcode, i.Size, i.HsnCode, i.Selling, $"{i.GstPct:0.##}%")));
 
         MessageBox.Show(
             $"Purchase Invoice (GRN #{grnNo}) Saved!\nDistributor: {distName}\nTotal Amount: Rs. {netAmt:F2}\nStock has been updated in SQLite.",

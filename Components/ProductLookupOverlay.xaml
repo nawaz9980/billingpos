@@ -5,25 +5,25 @@
              PreviewKeyDown="UserControl_PreviewKeyDown">
 
     <UserControl.Resources>
-        <!-- DataGrid Header matching POS list style from screenshot -->
+        <!-- DataGrid Header matching QuickPOS Blue/Indigo theme -->
         <Style x:Key="ProductGridHeaderStyle" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#CA8A04"/>
+            <Setter Property="Background" Value="#4F46E5"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="Padding" Value="8,6"/>
-            <Setter Property="BorderBrush" Value="#A16207"/>
+            <Setter Property="BorderBrush" Value="#4338CA"/>
             <Setter Property="BorderThickness" Value="0,0,1,1"/>
         </Style>
 
-        <!-- DataGrid Row Style with Wine/Maroon selection like the screenshot -->
+        <!-- DataGrid Row Style with Blue/Indigo selection -->
         <Style TargetType="DataGridRow">
             <Setter Property="Height" Value="30"/>
-            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="Foreground" Value="#0F172A"/>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#881337"/>
+                    <Setter Property="Background" Value="#4F46E5"/>
                     <Setter Property="Foreground" Value="#FFFFFF"/>
                     <Setter Property="FontWeight" Value="SemiBold"/>
                 </Trigger>
@@ -45,48 +45,53 @@
         </Style>
     </UserControl.Resources>
 
-    <!-- Overlay Card with drop shadow, anchored to bottom-right -->
-    <Border Background="#FFFFFF" BorderBrush="#64748B" BorderThickness="1.5" CornerRadius="6" Width="820" Height="540">
+    <!-- Overlay Card in QuickPOS Blue/Indigo theme -->
+    <Border Background="#FFFFFF" BorderBrush="#4F46E5" BorderThickness="1.5" CornerRadius="8" Width="820" Height="530">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="22" ShadowDepth="6" Direction="270" Opacity="0.4"/>
+            <DropShadowEffect BlurRadius="22" ShadowDepth="6" Direction="270" Opacity="0.38"/>
         </Border.Effect>
 
         <Grid>
             <Grid.RowDefinitions>
-                <!-- Row 0: Header with Title, Record Counter & Close -->
-                <RowDefinition Height="34"/>
+                <!-- Row 0: Header with Title, Back button, Record Counter & Close -->
+                <RowDefinition Height="38"/>
                 <!-- Row 1: Fast Filter Search Input -->
-                <RowDefinition Height="40"/>
-                <!-- Row 2: Products DataGrid -->
+                <RowDefinition Height="42"/>
+                <!-- Row 2: Products / Style / Size DataGrid -->
                 <RowDefinition Height="*"/>
                 <!-- Row 3: Navigation Hint Footer -->
-                <RowDefinition Height="32"/>
+                <RowDefinition Height="36"/>
             </Grid.RowDefinitions>
 
             <!-- Row 0: Title bar -->
-            <Border Grid.Row="0" Background="#BAE6FD" BorderBrush="#94A3B8" BorderThickness="0,0,0,1" Padding="12,0">
+            <Border Grid.Row="0" Background="#E0E7FF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="10,0">
                 <Grid VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="Products List" Foreground="#0F172A" FontWeight="Bold" FontSize="14"/>
-                    <TextBlock Grid.Column="2" x:Name="TxtRecordsCount" Text="Records : 1/20" Foreground="#1E293B" FontSize="13" FontWeight="SemiBold" Margin="0,0,14,0"/>
-                    <Button Grid.Column="3" Content="✕" Background="Transparent" Foreground="#475569" BorderThickness="0" FontWeight="Bold" FontSize="14" Cursor="Hand" Padding="4,2" Click="Close_Click"/>
+                    <Button Grid.Column="0" x:Name="BtnBack" Content="← Back" Background="#FFFFFF" Foreground="#4F46E5"
+                            BorderBrush="#C7D2FE" BorderThickness="1" FontWeight="Bold" FontSize="11.5"
+                            Padding="8,3" Margin="0,0,10,0" Cursor="Hand" Visibility="Collapsed" Click="Back_Click"/>
+
+                    <TextBlock Grid.Column="1" x:Name="TxtHeaderTitle" Text="Products List" Foreground="#1E1B4B" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" x:Name="TxtRecordsCount" Text="Records : 0/0" Foreground="#4338CA" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <Button Grid.Column="4" Content="✕" Background="Transparent" Foreground="#1E1B4B" BorderThickness="0" FontWeight="Bold" FontSize="14" Cursor="Hand" Padding="4,2" Click="Close_Click"/>
                 </Grid>
             </Border>
 
-            <!-- Row 1: Search Box (Yellow themed like screenshot) -->
-            <Border Grid.Row="1" Background="#FEF9C3" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="6,4">
-                <TextBox x:Name="TxtSearch" Background="#FEF9C3" BorderBrush="#CA8A04" BorderThickness="1.5"
-                         FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Padding="8,4"
+            <!-- Row 1: Search Box (Blue/Indigo themed) -->
+            <Border Grid.Row="1" Background="#EFF6FF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="8,5">
+                <TextBox x:Name="TxtSearch" Background="#FFFFFF" BorderBrush="#4F46E5" BorderThickness="1.5"
+                         FontSize="13.5" FontWeight="SemiBold" Foreground="#0F172A" Padding="8,4"
                          TextChanged="TxtSearch_TextChanged" PreviewKeyDown="TxtSearch_PreviewKeyDown"/>
             </Border>
 
-            <!-- Row 2: Product Table -->
+            <!-- Row 2: Drill-Down Table -->
             <DataGrid Grid.Row="2" x:Name="GridProducts"
                       ColumnHeaderStyle="{StaticResource ProductGridHeaderStyle}"
                       AutoGenerateColumns="False"
@@ -104,24 +109,24 @@
                       SelectionChanged="GridProducts_SelectionChanged"
                       MouseDoubleClick="GridProducts_MouseDoubleClick">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Sno" Binding="{Binding Sno}" Width="45"/>
-                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
-                    <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="55"/>
-                    <DataGridTextColumn Header="HSN" Binding="{Binding HsnCode}" Width="65"/>
-                    <DataGridTextColumn Header="Barcode" Binding="{Binding Barcode}" Width="105"/>
-                    <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="65"/>
-                    <DataGridTextColumn Header="Stock" Binding="{Binding Stock, StringFormat='{}{0:F2}'}" Width="75"/>
-                    <DataGridTextColumn Header="Landing" Binding="{Binding Rate, StringFormat='{}{0:F2}'}" Width="80"/>
-                    <DataGridTextColumn Header="GST" Binding="{Binding Gst}" Width="55"/>
+                    <DataGridTextColumn Header="Sno" Binding="{Binding Sno}" Width="46"/>
+                    <DataGridTextColumn x:Name="ColTitle" Header="Item Name" Binding="{Binding Title}" Width="*"/>
+                    <DataGridTextColumn x:Name="ColSubInfo" Header="Brand / Variants" Binding="{Binding SubInfo}" Width="140"/>
+                    <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="75"/>
+                    <DataGridTextColumn Header="HSN" Binding="{Binding HsnCode}" Width="70"/>
+                    <DataGridTextColumn Header="Stock" Binding="{Binding Stock, StringFormat='{}{0:0.##}'}" Width="70"/>
+                    <DataGridTextColumn Header="Rate" Binding="{Binding Rate, StringFormat='{}{0:F2}'}" Width="80"/>
+                    <DataGridTextColumn Header="GST" Binding="{Binding Gst}" Width="58"/>
                 </DataGrid.Columns>
             </DataGrid>
 
             <!-- Row 3: Footer Keyboard Hints -->
-            <Border Grid.Row="3" Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="12,0">
+            <Border Grid.Row="3" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="12,0">
                 <Grid VerticalAlignment="Center">
-                    <TextBlock Text="[↑/↓] Select Row  •  [Enter] Add to Bill  •  [Esc] Close" Foreground="#64748B" FontSize="12" FontWeight="SemiBold"/>
-                    <Button Content="Add to Bill (Enter)" HorizontalAlignment="Right" Background="#4F46E5" Foreground="#FFFFFF"
-                            FontSize="12" FontWeight="Bold" Padding="12,4" BorderThickness="0" Cursor="Hand" Click="SelectProduct_Click"/>
+                    <TextBlock x:Name="TxtFooterHint" Text="[↑/↓] Select  •  [Enter] Open / Add  •  [Esc] Back / Close"
+                               Foreground="#64748B" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="BtnSelect" Content="Select (Enter)" HorizontalAlignment="Right" Background="#4F46E5" Foreground="#FFFFFF"
+                            FontSize="12" FontWeight="Bold" Padding="14,5" BorderThickness="0" Cursor="Hand" Click="SelectProduct_Click"/>
                 </Grid>
             </Border>
         </Grid>

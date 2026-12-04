@@ -16,6 +16,8 @@ public partial class MainWindow : Window
     private readonly InventoryScreen _inventoryScreen;
     private readonly PurchaseInvoiceScreen _purchaseInvoiceScreen;
     private readonly DistributorsScreen _distributorsScreen;
+    private readonly SalesReportScreen _salesReportScreen;
+    private readonly CustomerMasterScreen _customerMasterScreen;
 
     // Track only screens that have been opened by the user
     private readonly List<UserControl> _openedScreens = [];
@@ -34,6 +36,8 @@ public partial class MainWindow : Window
         _inventoryScreen = new InventoryScreen();
         _purchaseInvoiceScreen = new PurchaseInvoiceScreen();
         _distributorsScreen = new DistributorsScreen();
+        _salesReportScreen = new SalesReportScreen();
+        _customerMasterScreen = new CustomerMasterScreen();
 
         // Dashboard is the default home screen and always part of opened screens
         _openedScreens.Add(_dashboardScreen);
@@ -72,6 +76,20 @@ public partial class MainWindow : Window
             ModalOverlayFrame.Content = null;
         };
 
+        // Wire Business Report -> Sales Report overlay close
+        _salesReportScreen.CloseRequested += (s, e) =>
+        {
+            ModalOverlayFrame.Visibility = Visibility.Collapsed;
+            ModalOverlayFrame.Content = null;
+        };
+
+        // Wire Customer Master overlay close
+        _customerMasterScreen.CloseRequested += (s, e) =>
+        {
+            ModalOverlayFrame.Visibility = Visibility.Collapsed;
+            ModalOverlayFrame.Content = null;
+        };
+
         // Wire TopNav Events
         TopNav.HomeClicked += (s, e) => NavigateTo(_dashboardScreen);
         TopNav.MenuItemSelected += TopNav_MenuItemSelected;
@@ -100,8 +118,30 @@ public partial class MainWindow : Window
 
     // ════════════════════ GLOBAL CTRL + TAB NAVIGATION ════════════════════
 
+    private void OpenSalesReportOverlay()
+    {
+        if (ModalOverlayFrame.Visibility == Visibility.Visible && ModalOverlayFrame.Content == _salesReportScreen)
+        {
+            ModalOverlayFrame.Visibility = Visibility.Collapsed;
+            ModalOverlayFrame.Content = null;
+            return;
+        }
+
+        _salesReportScreen.RefreshData();
+        ModalOverlayFrame.Content = _salesReportScreen;
+        ModalOverlayFrame.Visibility = Visibility.Visible;
+    }
+
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // Ctrl + F opens/toggles Business Report -> Sales Report overlay
+        if (e.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            OpenSalesReportOverlay();
+            return;
+        }
+
         // Ctrl + Tab (and Ctrl + Shift + Tab) cycles ONLY across user-opened screens and all held bills till HomePage
         if (e.Key == Key.Tab && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
         {
@@ -226,12 +266,18 @@ public partial class MainWindow : Window
                 NavigateTo(_inventoryScreen);
                 break;
 
+            case "customermaster":
             case "customers":
-                MessageBox.Show("Customers directory opened", "QuickPOS");
+                ModalOverlayFrame.Content = _customerMasterScreen;
+                ModalOverlayFrame.Visibility = Visibility.Visible;
                 break;
 
             case "reports":
                 MessageBox.Show("Sales and register shift reports opened", "QuickPOS");
+                break;
+
+            case "salesreport":
+                OpenSalesReportOverlay();
                 break;
 
             case "settings":
