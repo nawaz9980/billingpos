@@ -77,7 +77,11 @@ public partial class ProductLookupOverlay : UserControl
         LoadCatalogFromDb();
         Visibility = Visibility.Visible;
         ShowItemsStage(initialSearch);
-        TxtSearch.Focus();
+        Dispatcher.InvokeAsync(() =>
+        {
+            TxtSearch.Focus();
+            TxtSearch.SelectAll();
+        }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
     public void Hide()

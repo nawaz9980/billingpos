@@ -43,8 +43,11 @@ public partial class ViewBillsOverlay : UserControl
         Visibility = Visibility.Visible;
         TxtSearch.Text = initialQuery;
         ApplyFilter(initialQuery);
-        TxtSearch.Focus();
-        TxtSearch.SelectAll();
+        Dispatcher.InvokeAsync(() =>
+        {
+            TxtSearch.Focus();
+            TxtSearch.SelectAll();
+        }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
     public void Hide()

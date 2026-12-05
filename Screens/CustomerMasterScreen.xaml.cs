@@ -76,10 +76,6 @@ public partial class CustomerMasterScreen : UserControl
                 Clear_Click(this, new RoutedEventArgs());
                 e.Handled = true;
                 break;
-            case Key.F10:
-                Delete_Click(this, new RoutedEventArgs());
-                e.Handled = true;
-                break;
             case Key.F12:
                 CloseRequested?.Invoke(this, EventArgs.Empty);
                 e.Handled = true;
@@ -132,7 +128,6 @@ public partial class CustomerMasterScreen : UserControl
 
         ModeBanner.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F46E5"));
         TxtModeBanner.Text = "(Mode - new) : Creating new record";
-        BtnDelete.IsEnabled = false;
         TxtName.Focus();
     }
 
@@ -150,7 +145,6 @@ public partial class CustomerMasterScreen : UserControl
 
         ModeBanner.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"));
         TxtModeBanner.Text = $"(Mode - edit) : Editing {c.CustCode} - {c.Name}";
-        BtnDelete.IsEnabled = true;
         TxtName.Focus();
     }
 
@@ -228,7 +222,6 @@ public partial class CustomerMasterScreen : UserControl
             "• F4 / F5 : View & Pick existing customer to Edit\n" +
             "• F6 : Save customer (auto-generates Code)\n" +
             "• F7 : Clear form\n" +
-            "• F10 : Delete (in Edit mode)\n" +
             "• F12 : Close",
             "Customer Master - Help", MessageBoxButton.OK, MessageBoxImage.Information);
     }
@@ -236,30 +229,6 @@ public partial class CustomerMasterScreen : UserControl
     private void New_Click(object sender, RoutedEventArgs e) => ResetForm();
     private void Clear_Click(object sender, RoutedEventArgs e) => ResetForm();
     private void EditPick_Click(object sender, RoutedEventArgs e) => CustLookupOverlay.Show();
-
-    private void Delete_Click(object sender, RoutedEventArgs e)
-    {
-        if (_editingId <= 0) return;
-
-        string custName = TxtName.Text.Trim();
-        if (DatabaseService.CustomerHasTransactions(_editingCode, custName))
-        {
-            MessageBox.Show(
-                $"Cannot delete customer '{custName}' ({_editingCode}) because bill transactions exist for this customer.",
-                "Delete Not Allowed",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            return;
-        }
-
-        var res = MessageBox.Show($"Delete customer '{custName}' ({_editingCode})?",
-            "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (res != MessageBoxResult.Yes) return;
-
-        DatabaseService.DeleteCustomer(_editingId);
-        ResetForm();
-        UpdateCount();
-    }
 
     private void Close_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke(this, EventArgs.Empty);
 

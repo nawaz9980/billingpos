@@ -138,6 +138,26 @@ public static class DatabaseService
                 Brand TEXT NOT NULL DEFAULT '',
                 Style TEXT NOT NULL DEFAULT ''
             );
+
+            CREATE TABLE IF NOT EXISTS CreditNotes (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ReturnBillNo TEXT NOT NULL,
+                CustCode TEXT NOT NULL DEFAULT '',
+                CustomerName TEXT NOT NULL DEFAULT '',
+                CustomerPhone TEXT NOT NULL DEFAULT '',
+                Amount REAL NOT NULL,
+                UsedAmount REAL NOT NULL DEFAULT 0,
+                CreatedDate TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS CreditNoteRedemptions (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                CreditNoteId INTEGER NOT NULL,
+                ReturnBillNo TEXT NOT NULL,
+                SalesBillNo TEXT NOT NULL,
+                Amount REAL NOT NULL,
+                RedeemedDate TEXT NOT NULL
+            );
         ";
         cmd.ExecuteNonQuery();
 
@@ -1377,7 +1397,8 @@ public static class DatabaseService
             if (isReturn)
             {
                 summary.SalesReturn += amt;
-                summary.SalesReturnCash += amt;
+                if (!tender.Contains("Credit Note", StringComparison.OrdinalIgnoreCase))
+                    summary.SalesReturnCash += amt;
             }
             else
             {
@@ -1401,6 +1422,157 @@ public static class DatabaseService
             }
         }
 
+        using var adjCmd = conn.CreateCommand();
+        adjCmd.CommandText = "SELECT COALESCE(SUM(Amount), 0) FROM CreditNoteRedemptions WHERE RedeemedDate = $day;";
+        adjCmd.Parameters.AddWithValue("$day", dayStr);
+        summary.ReturnAdjusted = Convert.ToDecimal(Convert.ToDouble(adjCmd.ExecuteScalar() ?? 0));
+
         return summary;
+    }
+
+    public static void CreateCreditNote(string returnBillNo, string custCode, string customerName, string customerPhone, decimal amount)
+    {
+        if (amount <= 0m) return;
+        EnsureInitialized();
+
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+
+        // If phone wasn't passed, try resolving from Customers by CustCode or Name
+        string resolvedPhone = customerPhone.Trim();
+        if (string.IsNullOrEmpty(resolvedPhone) && (!string.IsNullOrWhiteSpace(custCode) || !string.IsNullOrWhiteSpace(customerName)))
+        {
+            using var lookup = conn.CreateCommand();
+            lookup.CommandText = @"
+                SELECT Phone FROM Customers
+                WHERE ($code <> '' AND CustCode = $code)
+                   OR ($name <> '' AND LOWER(Name) = LOWER($name))
+                LIMIT 1;";
+            lookup.Parameters.AddWithValue("$code", custCode.Trim());
+            lookup.Parameters.AddWithValue("$name", customerName.Trim());
+            var found = lookup.ExecuteScalar()?.ToString();
+            if (!string.IsNullOrWhiteSpace(found))
+                resolvedPhone = found.Trim();
+        }
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            INSERT INTO CreditNotes (ReturnBillNo, CustCode, CustomerName, CustomerPhone, Amount, UsedAmount, CreatedDate)
+            VALUES ($rtn, $code, $name, $phone, $amt, 0, $dt);";
+        cmd.Parameters.AddWithValue("$rtn", returnBillNo.Trim());
+        cmd.Parameters.AddWithValue("$code", custCode.Trim());
+        cmd.Parameters.AddWithValue("$name", customerName.Trim());
+        cmd.Parameters.AddWithValue("$phone", resolvedPhone);
+        cmd.Parameters.AddWithValue("$amt", (double)amount);
+        cmd.Parameters.AddWithValue("$dt", DateTime.Today.ToString("dd/MM/yyyy"));
+        cmd.ExecuteNonQuery();
+    }
+
+    public static decimal GetAvailableCreditTotal(string custCode, string customerPhone, string customerName)
+    {
+        string phone = customerPhone.Trim();
+        string code = custCode.Trim();
+        string name = customerName.Trim();
+        if (string.IsNullOrEmpty(phone) && string.IsNullOrEmpty(code) && string.IsNullOrEmpty(name))
+            return 0m;
+
+        EnsureInitialized();
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            SELECT COALESCE(SUM(Amount - UsedAmount), 0)
+            FROM CreditNotes
+            WHERE (Amount - UsedAmount) > 0.009
+              AND (
+                    ($phone <> '' AND CustomerPhone = $phone)
+                 OR ($code <> '' AND CustCode = $code)
+                 OR ($phone = '' AND $code = '' AND $name <> '' AND LOWER(CustomerName) = LOWER($name))
+              );";
+        cmd.Parameters.AddWithValue("$phone", phone);
+        cmd.Parameters.AddWithValue("$code", code);
+        cmd.Parameters.AddWithValue("$name", name);
+        return Math.Round(Convert.ToDecimal(Convert.ToDouble(cmd.ExecuteScalar() ?? 0)), 2);
+    }
+
+    public static decimal ApplyCreditNotes(string custCode, string customerPhone, string customerName, decimal amountToUse, string salesBillNo)
+    {
+        if (amountToUse <= 0m) return 0m;
+        string phone = customerPhone.Trim();
+        string code = custCode.Trim();
+        string name = customerName.Trim();
+        if (string.IsNullOrEmpty(phone) && string.IsNullOrEmpty(code) && string.IsNullOrEmpty(name))
+            return 0m;
+
+        EnsureInitialized();
+        using var conn = new SqliteConnection(ConnectionString);
+        conn.Open();
+        using var tx = conn.BeginTransaction();
+
+        var openNotes = new List<(long Id, string RtnNo, decimal Remaining)>();
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.Transaction = tx;
+            cmd.CommandText = @"
+                SELECT Id, ReturnBillNo, (Amount - UsedAmount) AS Rem
+                FROM CreditNotes
+                WHERE (Amount - UsedAmount) > 0.009
+                  AND (
+                        ($phone <> '' AND CustomerPhone = $phone)
+                     OR ($code <> '' AND CustCode = $code)
+                     OR ($phone = '' AND $code = '' AND $name <> '' AND LOWER(CustomerName) = LOWER($name))
+                  )
+                ORDER BY Id ASC;";
+            cmd.Parameters.AddWithValue("$phone", phone);
+            cmd.Parameters.AddWithValue("$code", code);
+            cmd.Parameters.AddWithValue("$name", name);
+
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                openNotes.Add((r.GetInt64(0), r.GetString(1), Convert.ToDecimal(r.GetDouble(2))));
+            }
+        }
+
+        decimal remainingToApply = amountToUse;
+        decimal appliedTotal = 0m;
+        string today = DateTime.Today.ToString("dd/MM/yyyy");
+
+        foreach (var note in openNotes)
+        {
+            if (remainingToApply <= 0m) break;
+            decimal take = Math.Min(remainingToApply, note.Remaining);
+            if (take <= 0m) continue;
+
+            using (var upd = conn.CreateCommand())
+            {
+                upd.Transaction = tx;
+                upd.CommandText = "UPDATE CreditNotes SET UsedAmount = UsedAmount + $take WHERE Id = $id;";
+                upd.Parameters.AddWithValue("$take", (double)take);
+                upd.Parameters.AddWithValue("$id", note.Id);
+                upd.ExecuteNonQuery();
+            }
+
+            using (var ins = conn.CreateCommand())
+            {
+                ins.Transaction = tx;
+                ins.CommandText = @"
+                    INSERT INTO CreditNoteRedemptions (CreditNoteId, ReturnBillNo, SalesBillNo, Amount, RedeemedDate)
+                    VALUES ($cid, $rtn, $bno, $amt, $dt);";
+                ins.Parameters.AddWithValue("$cid", note.Id);
+                ins.Parameters.AddWithValue("$rtn", note.RtnNo);
+                ins.Parameters.AddWithValue("$bno", salesBillNo);
+                ins.Parameters.AddWithValue("$amt", (double)take);
+                ins.Parameters.AddWithValue("$dt", today);
+                ins.ExecuteNonQuery();
+            }
+
+            remainingToApply -= take;
+            appliedTotal += take;
+        }
+
+        tx.Commit();
+        return Math.Round(appliedTotal, 2);
     }
 }

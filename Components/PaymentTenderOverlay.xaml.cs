@@ -12,6 +12,7 @@ public class PaymentResult
     public decimal AmountDue { get; set; }
     public decimal Tendered { get; set; }
     public decimal Change { get; set; }
+    public decimal AdvanceApplied { get; set; }
     public string Rrn { get; set; } = string.Empty;
     public bool ShouldPrint { get; set; } = true;
 }
@@ -19,6 +20,7 @@ public class PaymentResult
 public partial class PaymentTenderOverlay : UserControl
 {
     private decimal _totalDue;
+    private decimal _advanceCredit;
     private bool _returnMode;
     private readonly SolidColorBrush _redBrush = new(Color.FromRgb(239, 68, 68));
     private readonly SolidColorBrush _greenBrush = new(Color.FromRgb(34, 197, 94));
@@ -31,9 +33,10 @@ public partial class PaymentTenderOverlay : UserControl
         InitializeComponent();
     }
 
-    public void Show(string billNo, decimal totalDue, int itemCount, string initialTendered = "", bool returnMode = false)
+    public void Show(string billNo, decimal totalDue, int itemCount, string initialTendered = "", bool returnMode = false, decimal advanceCredit = 0m)
     {
         _totalDue = totalDue;
+        _advanceCredit = returnMode ? 0m : Math.Min(Math.Max(0m, advanceCredit), totalDue);
         _returnMode = returnMode;
 
         // Toggle UPI & Debit Card visibility (Return mode shows only Cash and RRN)
@@ -48,6 +51,7 @@ public partial class PaymentTenderOverlay : UserControl
         LblRrn.Text = returnMode ? "B. RRN" : "D. RRN";
 
         TxtSummaryTotal.Text = totalDue.ToString("F2");
+        if (TxtSummaryAdvance != null) TxtSummaryAdvance.Text = _advanceCredit.ToString("F2");
         TxtCash.Text = string.Empty;
         TxtUpi.Text = string.Empty;
         TxtDebitCard.Text = string.Empty;
@@ -57,6 +61,7 @@ public partial class PaymentTenderOverlay : UserControl
 
         Visibility = Visibility.Visible;
         TxtCash.Focus();
+        Dispatcher.InvokeAsync(() => TxtCash.Focus(), System.Windows.Threading.DispatcherPriority.Input);
     }
 
     public void Hide()
@@ -80,15 +85,23 @@ public partial class PaymentTenderOverlay : UserControl
         decimal totalTendered = cash + upi + debitCard;
         TxtSummaryTendered.Text = totalTendered.ToString("F2");
 
-        decimal balance = _totalDue - totalTendered;
-        if (balance <= 0)
+        decimal netPayable = Math.Max(0m, _totalDue - _advanceCredit);
+        decimal balance = netPayable - totalTendered;
+        if (balance < 0m)
         {
+            if (LblSummaryBalance != null) LblSummaryBalance.Text = "Change";
             TxtSummaryBalance.Foreground = _greenBrush;
-            decimal change = Math.Abs(balance);
-            TxtSummaryBalance.Text = change > 0 ? $"{change:F2} (Chg)" : "0.00";
+            TxtSummaryBalance.Text = Math.Abs(balance).ToString("F2");
+        }
+        else if (balance == 0m)
+        {
+            if (LblSummaryBalance != null) LblSummaryBalance.Text = "Balance";
+            TxtSummaryBalance.Foreground = _greenBrush;
+            TxtSummaryBalance.Text = "0.00";
         }
         else
         {
+            if (LblSummaryBalance != null) LblSummaryBalance.Text = "Balance";
             TxtSummaryBalance.Foreground = _redBrush;
             TxtSummaryBalance.Text = balance.ToString("F2");
         }
@@ -100,13 +113,19 @@ public partial class PaymentTenderOverlay : UserControl
         decimal.TryParse(TxtUpi?.Text, out decimal upi);
         decimal.TryParse(TxtDebitCard?.Text, out decimal debitCard);
 
+        decimal netPayable = Math.Max(0m, _totalDue - _advanceCredit);
         decimal totalTendered = cash + upi + debitCard;
-        decimal change = totalTendered > _totalDue ? totalTendered - _totalDue : 0;
+        decimal change = totalTendered > netPayable ? totalTendered - netPayable : 0m;
 
-        // Determine primary tender mode for display / receipt
-        string mode = "Cash";
-        if (upi > 0) mode = "UPI";
-        else if (debitCard > 0) mode = "Debit Card";
+        // Build tender mode (supports single and split-bill combinations)
+        var modes = new System.Collections.Generic.List<string>();
+        if (cash > 0m) modes.Add("Cash");
+        if (upi > 0m) modes.Add("UPI");
+        if (debitCard > 0m) modes.Add("Debit Card");
+
+        string mode = modes.Count > 0
+            ? string.Join(" + ", modes)
+            : (_advanceCredit > 0m && netPayable == 0m ? "Credit Note" : "Cash");
 
         var result = new PaymentResult
         {
@@ -114,6 +133,7 @@ public partial class PaymentTenderOverlay : UserControl
             AmountDue = _totalDue,
             Tendered = totalTendered,
             Change = change,
+            AdvanceApplied = _advanceCredit,
             Rrn = TxtRrn?.Text.Trim() ?? string.Empty,
             ShouldPrint = shouldPrint
         };
@@ -138,15 +158,46 @@ public partial class PaymentTenderOverlay : UserControl
         CancelRequested?.Invoke();
     }
 
+    private decimal GetMaxAllowedForField(TextBox tb)
+    {
+        decimal netPayable = Math.Max(0m, _totalDue - _advanceCredit);
+        decimal.TryParse(TxtCash?.Text, out decimal cashVal);
+        decimal.TryParse(TxtUpi?.Text, out decimal upiVal);
+        decimal.TryParse(TxtDebitCard?.Text, out decimal cardVal);
+
+        if (tb == TxtUpi)
+            return Math.Max(0m, netPayable - cashVal - cardVal);
+        if (tb == TxtDebitCard)
+            return Math.Max(0m, netPayable - cashVal - upiVal);
+
+        return decimal.MaxValue;
+    }
+
+    private static string BuildCandidateText(TextBox tb, string inserted)
+    {
+        int start = tb.SelectionStart;
+        int len = tb.SelectionLength;
+        return tb.Text[..start] + inserted + tb.Text[(start + len)..];
+    }
+
     private void DecimalInput_PreviewTextInput(object sender, TextCompositionEventArgs e)
     {
         if (sender is not TextBox tb) return;
         foreach (char c in e.Text)
         {
             if (char.IsDigit(c)) continue;
-            if (c == '.' && !tb.Text.Contains('.')) continue;
+            if (c == '.' && (!tb.Text.Contains('.') || tb.SelectedText.Contains('.'))) continue;
             e.Handled = true;
             return;
+        }
+
+        if (tb == TxtUpi || tb == TxtDebitCard)
+        {
+            string candidate = BuildCandidateText(tb, e.Text);
+            if (decimal.TryParse(candidate, out decimal val) && val > GetMaxAllowedForField(tb))
+            {
+                e.Handled = true;
+            }
         }
     }
 
@@ -169,6 +220,14 @@ public partial class PaymentTenderOverlay : UserControl
             !decimal.TryParse(text, out decimal val) || val < 0)
         {
             e.CancelCommand();
+            return;
+        }
+
+        if (sender is TextBox tb && (tb == TxtUpi || tb == TxtDebitCard))
+        {
+            string candidate = BuildCandidateText(tb, text);
+            if (decimal.TryParse(candidate, out decimal candVal) && candVal > GetMaxAllowedForField(tb))
+                e.CancelCommand();
         }
     }
 
@@ -201,7 +260,7 @@ public partial class PaymentTenderOverlay : UserControl
         if (e.Key == Key.Enter)
         {
             e.Handled = true;
-            SaveWithPrint_Click(sender, e);
+            BtnSave.Focus();
         }
         else if (e.Key == Key.Down || e.Key == Key.Up)
         {

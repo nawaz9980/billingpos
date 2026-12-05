@@ -48,8 +48,11 @@ public partial class CustomerLookupOverlay : UserControl
         Visibility = Visibility.Visible;
         TxtSearch.Text = initialSearch;
         ApplyFilter(initialSearch);
-        TxtSearch.Focus();
-        TxtSearch.SelectAll();
+        Dispatcher.InvokeAsync(() =>
+        {
+            TxtSearch.Focus();
+            TxtSearch.SelectAll();
+        }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
     public void Hide()

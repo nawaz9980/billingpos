@@ -160,7 +160,7 @@ public partial class DistributorsScreen : UserControl
         CmbGstRegType.SelectedIndex = 0;
         TxtCreditDays.Text = "0";
 
-        ModeBanner.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F46E5"));
+        ModeBanner.Background = (Brush)FindResource("PrimaryBrush");
         TxtModeBanner.Text = "(Mode - new) : Creating new record";
         BtnDelete.IsEnabled = false;
         TxtName.Focus();
@@ -185,7 +185,7 @@ public partial class DistributorsScreen : UserControl
         SelectComboText(CmbGstRegType, d.GstRegType);
         TxtCreditDays.Text = d.CreditDays.ToString();
 
-        ModeBanner.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"));
+        ModeBanner.Background = (Brush)FindResource("PrimaryHoverBrush");
         TxtModeBanner.Text = $"(Mode - edit) : Editing {d.Code} - {d.Name}";
         BtnDelete.IsEnabled = true;
         TxtName.Focus();

@@ -5,26 +5,26 @@
              PreviewKeyDown="UserControl_PreviewKeyDown">
 
     <UserControl.Resources>
-        <!-- DataGrid Header matching QuickPOS Blue/Indigo theme -->
+        <!-- DataGrid Header matching ServePOS Retail theme -->
         <Style x:Key="ProductGridHeaderStyle" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#4F46E5"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextOnPrimaryBrush}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="Padding" Value="8,6"/>
-            <Setter Property="BorderBrush" Value="#4338CA"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PrimaryHoverBrush}"/>
             <Setter Property="BorderThickness" Value="0,0,1,1"/>
         </Style>
 
-        <!-- DataGrid Row Style with Blue/Indigo selection -->
+        <!-- DataGrid Row Style with ServePOS selection -->
         <Style TargetType="DataGridRow">
             <Setter Property="Height" Value="30"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#4F46E5"/>
-                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                    <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextOnPrimaryBrush}"/>
                     <Setter Property="FontWeight" Value="SemiBold"/>
                 </Trigger>
             </Style.Triggers>
@@ -45,14 +45,19 @@
         </Style>
     </UserControl.Resources>
 
-    <!-- Overlay Card in QuickPOS Blue/Indigo theme -->
-    <Border Background="#FFFFFF" BorderBrush="#4F46E5" BorderThickness="1.5" CornerRadius="8" Width="820" Height="530">
+    <!-- Overlay Card in ServePOS Retail theme -->
+    <Border Background="{StaticResource SurfaceWhiteBrush}" BorderBrush="{StaticResource PrimaryBrush}" BorderThickness="1.5" CornerRadius="8" Width="820" Height="530">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="22" ShadowDepth="6" Direction="270" Opacity="0.38"/>
+            <DropShadowEffect BlurRadius="22" ShadowDepth="6" Direction="270" Opacity="0.32"/>
         </Border.Effect>
 
         <Grid>
-            <Grid.RowDefinitions>
+            <Border x:Name="OverlayClipMask" Background="{StaticResource SurfaceWhiteBrush}" CornerRadius="7"/>
+            <Grid>
+                <Grid.OpacityMask>
+                    <VisualBrush Visual="{Binding ElementName=OverlayClipMask}"/>
+                </Grid.OpacityMask>
+                <Grid.RowDefinitions>
                 <!-- Row 0: Header with Title, Back button, Record Counter & Close -->
                 <RowDefinition Height="38"/>
                 <!-- Row 1: Fast Filter Search Input -->
@@ -64,7 +69,7 @@
             </Grid.RowDefinitions>
 
             <!-- Row 0: Title bar -->
-            <Border Grid.Row="0" Background="#E0E7FF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="10,0">
+            <Border Grid.Row="0" Background="{StaticResource PrimaryContainerBrush}" BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="0,0,0,1" Padding="10,0">
                 <Grid VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -74,20 +79,20 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="0" x:Name="BtnBack" Content="← Back" Background="#FFFFFF" Foreground="#4F46E5"
-                            BorderBrush="#C7D2FE" BorderThickness="1" FontWeight="Bold" FontSize="11.5"
+                    <Button Grid.Column="0" x:Name="BtnBack" Content="← Back" Background="{StaticResource SurfaceWhiteBrush}" Foreground="{StaticResource PrimaryBrush}"
+                            BorderBrush="{StaticResource PrimaryBorderBrush}" BorderThickness="1" FontWeight="Bold" FontSize="11.5"
                             Padding="8,3" Margin="0,0,10,0" Cursor="Hand" Visibility="Collapsed" Click="Back_Click"/>
 
-                    <TextBlock Grid.Column="1" x:Name="TxtHeaderTitle" Text="Products List" Foreground="#1E1B4B" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="3" x:Name="TxtRecordsCount" Text="Records : 0/0" Foreground="#4338CA" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                    <Button Grid.Column="4" Content="✕" Background="Transparent" Foreground="#1E1B4B" BorderThickness="0" FontWeight="Bold" FontSize="14" Cursor="Hand" Padding="4,2" Click="Close_Click"/>
+                    <TextBlock Grid.Column="1" x:Name="TxtHeaderTitle" Text="Products List" Foreground="{StaticResource PrimaryDarkBrush}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" x:Name="TxtRecordsCount" Text="Records : 0/0" Foreground="{StaticResource PrimaryHoverBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <Button Grid.Column="4" Content="✕" Background="Transparent" Foreground="{StaticResource PrimaryDarkBrush}" BorderThickness="0" FontWeight="Bold" FontSize="14" Cursor="Hand" Padding="4,2" Click="Close_Click"/>
                 </Grid>
             </Border>
 
-            <!-- Row 1: Search Box (Blue/Indigo themed) -->
-            <Border Grid.Row="1" Background="#EFF6FF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="8,5">
-                <TextBox x:Name="TxtSearch" Background="#FFFFFF" BorderBrush="#4F46E5" BorderThickness="1.5"
-                         FontSize="13.5" FontWeight="SemiBold" Foreground="#0F172A" Padding="8,4"
+            <!-- Row 1: Search Box (ServePOS themed) -->
+            <Border Grid.Row="1" Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="0,0,0,1" Padding="8,5">
+                <TextBox x:Name="TxtSearch" Background="{StaticResource SurfaceWhiteBrush}" BorderBrush="{StaticResource PrimaryBrush}" BorderThickness="1.5"
+                         FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Padding="8,4"
                          TextChanged="TxtSearch_TextChanged" PreviewKeyDown="TxtSearch_PreviewKeyDown"/>
             </Border>
 
@@ -96,14 +101,18 @@
                       ColumnHeaderStyle="{StaticResource ProductGridHeaderStyle}"
                       AutoGenerateColumns="False"
                       CanUserAddRows="False"
+                      CanUserReorderColumns="False"
+                      CanUserResizeColumns="False"
                       CanUserResizeRows="False"
+                      HeadersVisibility="Column"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                       IsReadOnly="True"
                       SelectionMode="Single"
                       SelectionUnit="FullRow"
                       GridLinesVisibility="All"
-                      HorizontalGridLinesBrush="#E2E8F0"
-                      VerticalGridLinesBrush="#E2E8F0"
-                      Background="#FFFFFF"
+                      HorizontalGridLinesBrush="{StaticResource BorderSubtleBrush}"
+                      VerticalGridLinesBrush="{StaticResource BorderSubtleBrush}"
+                      Background="{StaticResource SurfaceWhiteBrush}"
                       BorderThickness="0"
                       PreviewKeyDown="GridProducts_PreviewKeyDown"
                       SelectionChanged="GridProducts_SelectionChanged"
@@ -121,14 +130,15 @@
             </DataGrid>
 
             <!-- Row 3: Footer Keyboard Hints -->
-            <Border Grid.Row="3" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="12,0">
+            <Border Grid.Row="3" Background="{StaticResource SurfaceBgBrush}" BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="0,1,0,0" Padding="12,0">
                 <Grid VerticalAlignment="Center">
                     <TextBlock x:Name="TxtFooterHint" Text="[↑/↓] Select  •  [Enter] Open / Add  •  [Esc] Back / Close"
-                               Foreground="#64748B" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <Button x:Name="BtnSelect" Content="Select (Enter)" HorizontalAlignment="Right" Background="#4F46E5" Foreground="#FFFFFF"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="BtnSelect" Content="Select (Enter)" HorizontalAlignment="Right" Background="{StaticResource PrimaryBrush}" Foreground="{StaticResource TextOnPrimaryBrush}"
                             FontSize="12" FontWeight="Bold" Padding="14,5" BorderThickness="0" Cursor="Hand" Click="SelectProduct_Click"/>
                 </Grid>
             </Border>
+            </Grid>
         </Grid>
     </Border>
 </UserControl>

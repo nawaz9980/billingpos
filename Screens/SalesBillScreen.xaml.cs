@@ -519,6 +519,20 @@ public partial class SalesBillScreen : UserControl
         }
     }
 
+    private void DigitsOnly_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (e.DataObject.GetDataPresent(typeof(string)))
+        {
+            string text = (string)e.DataObject.GetData(typeof(string))!;
+            if (string.IsNullOrEmpty(text) || text.Any(c => !char.IsDigit(c)))
+                e.CancelCommand();
+        }
+        else
+        {
+            e.CancelCommand();
+        }
+    }
+
     private void TxtCustomerPhone_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter) return;
@@ -538,7 +552,7 @@ public partial class SalesBillScreen : UserControl
             _activeBill.CustomerPhone = existing.Value.Phone;
             _activeBill.CustomerName = existing.Value.Name;
             TxtCustomerName.Text = existing.Value.Name;
-            TxtCustomerStatus.Text = $"✔ Found: {existing.Value.Name} ({existing.Value.CustCode})";
+            TxtCustomerStatus.Text = FormatCustomerStatus($"✔ Found: {existing.Value.Name} ({existing.Value.CustCode})", existing.Value.CustCode, existing.Value.Phone, existing.Value.Name);
             SetCustomerLocked(true);
             TxtBarcodeEntry.Focus();
         }
@@ -622,6 +636,23 @@ public partial class SalesBillScreen : UserControl
 
     private void TxtBarcodeEntry_KeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Up && GetRealItems(_activeBill).Any())
+        {
+            e.Handled = true;
+            int lastRealIdx = _activeBill.Items.Count >= 2 && _activeBill.Items[^1].IsBlank
+                ? _activeBill.Items.Count - 2
+                : _activeBill.Items.Count - 1;
+            FocusBillCell(_activeBill.Items[Math.Max(0, lastRealIdx)], 0, beginEdit: false);
+            return;
+        }
+
+        if (e.Key == Key.Down && GetRealItems(_activeBill).Any())
+        {
+            e.Handled = true;
+            FocusBillCell(_activeBill.Items[0], 0, beginEdit: false);
+            return;
+        }
+
         if (e.Key != Key.Enter) return;
         e.Handled = true;
         if (!EnsureCustomerEntered()) return;
@@ -676,7 +707,30 @@ public partial class SalesBillScreen : UserControl
         decimal gstPct = ParseGstPct(product.Gst);
         AddSampleRow(product.Code, product.Name, product.Rate, 1, 0, gstPct, product.Stock);
         TxtBarcodeEntry.Clear();
-        TxtBarcodeEntry.Focus();
+        HighlightBlankRowCodeCell();
+    }
+
+    private void HighlightBlankRowCodeCell()
+    {
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (ProductOverlay.Visibility == Visibility.Visible ||
+                CustomerOverlay.Visibility == Visibility.Visible ||
+                BillsOverlay.Visibility == Visibility.Visible ||
+                TenderOverlay.Visibility == Visibility.Visible)
+                return;
+
+            if (_activeBill.Items.Count > 0)
+            {
+                var blankRow = _activeBill.Items[^1];
+                GridBillItems.ScrollIntoView(blankRow);
+                var cell = new DataGridCellInfo(blankRow, GridBillItems.Columns[0]);
+                GridBillItems.CurrentCell = cell;
+                GridBillItems.SelectedCells.Clear();
+                GridBillItems.SelectedCells.Add(cell);
+            }
+            TxtBarcodeEntry.Focus();
+        }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
     private void DeleteBillRow_Click(object sender, RoutedEventArgs e)
@@ -733,6 +787,12 @@ public partial class SalesBillScreen : UserControl
     {
         Dispatcher.InvokeAsync(() =>
         {
+            if (ProductOverlay.Visibility == Visibility.Visible ||
+                CustomerOverlay.Visibility == Visibility.Visible ||
+                BillsOverlay.Visibility == Visibility.Visible ||
+                TenderOverlay.Visibility == Visibility.Visible)
+                return;
+
             GridBillItems.Focus();
             GridBillItems.ScrollIntoView(row);
             GridBillItems.CurrentCell = new DataGridCellInfo(row, GridBillItems.Columns[colIdx]);
@@ -768,6 +828,13 @@ public partial class SalesBillScreen : UserControl
             return;
         }
 
+        if (e.Key == Key.Escape && Keyboard.FocusedElement is not TextBox)
+        {
+            e.Handled = true;
+            HighlightBlankRowCodeCell();
+            return;
+        }
+
         int[] allowedCols = [0, 3, 4]; // Code(0), Qty(3), Dis%(4)
 
         if (e.Key == Key.Up || e.Key == Key.Down)
@@ -782,13 +849,18 @@ public partial class SalesBillScreen : UserControl
                 var targetRow = _activeBill.Items[targetRowIdx];
                 if (targetRow.IsBlank)
                 {
-                    FocusBillCell(targetRow, 0, beginEdit: false);
+                    HighlightBlankRowCodeCell();
                 }
                 else
                 {
                     int targetCol = allowedCols.Contains(colIdx) ? colIdx : 3;
-                    FocusBillCell(targetRow, targetCol, beginEdit: targetCol is 3 or 4);
+                    FocusBillCell(targetRow, targetCol, beginEdit: false);
                 }
+            }
+            else if (e.Key == Key.Down && row.IsBlank)
+            {
+                e.Handled = true;
+                HighlightBlankRowCodeCell();
             }
             return;
         }
@@ -805,7 +877,7 @@ public partial class SalesBillScreen : UserControl
                 GridBillItems.CommitEdit(DataGridEditingUnit.Row, true);
                 CalculateTotals();
                 int targetCol = allowedCols[nextPos];
-                FocusBillCell(row, targetCol, beginEdit: targetCol is 3 or 4);
+                FocusBillCell(row, targetCol, beginEdit: false);
             }
             return;
         }
@@ -839,23 +911,23 @@ public partial class SalesBillScreen : UserControl
 
             if (colIdx == 0)
             {
-                FocusBillCell(row, 3, beginEdit: true);
+                FocusBillCell(row, 3, beginEdit: false);
             }
             else if (colIdx == 3)
             {
-                FocusBillCell(row, 4, beginEdit: true);
+                FocusBillCell(row, 4, beginEdit: false);
             }
             else if (rowIdx + 1 < _activeBill.Items.Count)
             {
                 var nextRow = _activeBill.Items[rowIdx + 1];
                 if (nextRow.IsBlank)
-                    FocusBillCell(nextRow, 0, beginEdit: false);
+                    HighlightBlankRowCodeCell();
                 else
-                    FocusBillCell(nextRow, 3, beginEdit: true);
+                    FocusBillCell(nextRow, 3, beginEdit: false);
             }
             else
             {
-                TxtBarcodeEntry.Focus();
+                HighlightBlankRowCodeCell();
             }
         }
     }
@@ -902,8 +974,13 @@ public partial class SalesBillScreen : UserControl
         decimal.TryParse(TxtGrandTotal.Text, out decimal total);
         string currentTendered = TxtTendered?.Text ?? total.ToString("F2");
 
+        string phone = !string.IsNullOrWhiteSpace(_activeBill.CustomerPhone) ? _activeBill.CustomerPhone : TxtCustomerPhone.Text.Trim();
+        string name = !string.IsNullOrWhiteSpace(_activeBill.CustomerName) ? _activeBill.CustomerName : TxtCustomerName.Text.Trim();
+        string custCode = !string.IsNullOrWhiteSpace(phone) ? (DatabaseService.GetCustomerByPhone(phone)?.CustCode ?? string.Empty) : string.Empty;
+        decimal availCredit = DatabaseService.GetAvailableCreditTotal(custCode, phone, name);
+
         // Open Payment Tender Modal Overlay in the center of the screen
-        TenderOverlay.Show(_activeBill.BillNo, total, GetRealItems(_activeBill).Count(), currentTendered);
+        TenderOverlay.Show(_activeBill.BillNo, total, GetRealItems(_activeBill).Count(), currentTendered, returnMode: false, advanceCredit: availCredit);
     }
 
     private void OnPaymentConfirmed(PaymentResult payment)
@@ -949,6 +1026,11 @@ public partial class SalesBillScreen : UserControl
             : "1";
         bool willPrint = payment.ShouldPrint && !string.IsNullOrEmpty(defaultPrinter);
         string finalBillNo = BillsOverlay.AddBillRecord(_activeBill.BillNo, total, customerName, willPrint, payment.TenderType, savedItems, payment.Rrn, custCode);
+
+        if (payment.AdvanceApplied > 0m)
+        {
+            DatabaseService.ApplyCreditNotes(custCode, _activeBill.CustomerPhone, customerName, payment.AdvanceApplied, finalBillNo);
+        }
 
         // Build actual ESC/POS binary data and receipt text with the final bill number
         var (escPosBytes, receiptText) = ThermalPrinterService.BuildReceipt(
@@ -1120,13 +1202,19 @@ public partial class SalesBillScreen : UserControl
         CustomerOverlay.Show();
     }
 
+    private static string FormatCustomerStatus(string baseStatus, string custCode, string phone, string name)
+    {
+        decimal availCredit = DatabaseService.GetAvailableCreditTotal(custCode, phone, name);
+        return availCredit > 0m ? $"{baseStatus}  •  Credit: Rs. {availCredit:F2}" : baseStatus;
+    }
+
     private void OnCustomerSelectedFromOverlay(CustomerRecord cust)
     {
         _activeBill.CustomerPhone = cust.Phone;
         _activeBill.CustomerName = cust.Name;
         TxtCustomerPhone.Text = cust.Phone;
         TxtCustomerName.Text = cust.Name;
-        TxtCustomerStatus.Text = $"✔ Imported: {cust.Name} ({cust.CustCode})";
+        TxtCustomerStatus.Text = FormatCustomerStatus($"✔ Imported: {cust.Name} ({cust.CustCode})", cust.CustCode, cust.Phone, cust.Name);
         SetCustomerLocked(true);
         TxtBarcodeEntry.Focus();
     }

@@ -2,70 +2,70 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:components="clr-namespace:QuickPos.Components"
-             Background="#F1F5F9"
+             Background="{StaticResource SurfaceBgBrush}"
              Focusable="True"
              Loaded="UserControl_Loaded"
              PreviewKeyDown="UserControl_PreviewKeyDown">
 
     <UserControl.Resources>
-        <!-- Blue/Indigo Label Cell Style -->
+        <!-- ServePOS Retail Label Cell Style -->
         <Style x:Key="FormLabelBorder" TargetType="Border">
-            <Setter Property="Background" Value="#EEF2FF"/>
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderDefaultBrush}"/>
             <Setter Property="BorderThickness" Value="0,0,1,1"/>
             <Setter Property="Padding" Value="6,0"/>
         </Style>
 
         <Style x:Key="FormLabelText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#1E1B4B"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
         <Style x:Key="FormInputBorder" TargetType="Border">
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="Background" Value="{StaticResource SurfaceWhiteBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderDefaultBrush}"/>
             <Setter Property="BorderThickness" Value="0,0,1,1"/>
         </Style>
 
         <Style x:Key="FormInputBox" TargetType="TextBox">
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="Background" Value="{StaticResource SurfaceWhiteBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="5,2"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Style.Triggers>
                 <Trigger Property="IsFocused" Value="True">
-                    <Setter Property="Background" Value="#FEF3C7"/>
+                    <Setter Property="Background" Value="{StaticResource PrimaryContainerBrush}"/>
                 </Trigger>
                 <Trigger Property="IsReadOnly" Value="True">
-                    <Setter Property="Background" Value="#F8FAFC"/>
-                    <Setter Property="Foreground" Value="#334155"/>
+                    <Setter Property="Background" Value="{StaticResource SurfaceBgBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
-        <!-- DataGrid Column Header matching Blue/Indigo theme -->
+        <!-- DataGrid Column Header matching ServePOS Retail theme -->
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#4F46E5"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextOnPrimaryBrush}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Padding" Value="6,5"/>
+            <Setter Property="Padding" Value="6,6"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="BorderBrush" Value="#4338CA"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PrimaryHoverBrush}"/>
             <Setter Property="BorderThickness" Value="0,0,1,1"/>
         </Style>
 
         <!-- Clean Cell Selection -->
         <Style TargetType="DataGridRow">
-            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{StaticResource SurfaceWhiteBrush}"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#F8FAFC"/>
+                    <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -76,8 +76,8 @@
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#4F46E5"/>
-                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                    <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextOnPrimaryBrush}"/>
                     <Setter Property="FontWeight" Value="SemiBold"/>
                 </Trigger>
             </Style.Triggers>
@@ -113,8 +113,8 @@
 
         <!-- Bottom F-Key Button Style -->
         <Style x:Key="FKeyBtn" TargetType="Button">
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="Background" Value="{StaticResource SurfaceWhiteBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderDefaultBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Height" Value="40"/>
             <Setter Property="Margin" Value="2,0"/>
@@ -122,13 +122,13 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="b" Property="Background" Value="#EFF6FF"/>
-                                <Setter TargetName="b" Property="BorderBrush" Value="#3B82F6"/>
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -150,9 +150,14 @@
         </Grid.RowDefinitions>
 
         <!-- ══════════════ ROW 0: TOP 3-COLUMN GRN & INVOICE HEADER ══════════════ -->
-        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#94A3B8" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="{StaticResource SurfaceWhiteBrush}" BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="8" Margin="10,8,10,6">
             <Grid>
-                <Grid.ColumnDefinitions>
+                <Border x:Name="HeaderClipMask" Background="{StaticResource SurfaceWhiteBrush}" CornerRadius="7"/>
+                <Grid>
+                    <Grid.OpacityMask>
+                        <VisualBrush Visual="{Binding ElementName=HeaderClipMask}"/>
+                    </Grid.OpacityMask>
+                    <Grid.ColumnDefinitions>
                     <!-- Left: Distributor & GRN Type -->
                     <ColumnDefinition Width="1.4*"/>
                     <!-- Middle: GRN & Invoice Meta -->
@@ -184,7 +189,7 @@
                         <TextBlock Text="Grn Type" Style="{StaticResource FormLabelText}"/>
                     </Border>
                     <Border Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="4" Style="{StaticResource FormInputBorder}">
-                        <ComboBox x:Name="CmbGrnType" BorderThickness="0" Background="#FFFFFF" Foreground="#0F172A" FontWeight="Bold" FontSize="12" SelectedIndex="0" VerticalContentAlignment="Center">
+                        <ComboBox x:Name="CmbGrnType" BorderThickness="0" Background="{StaticResource SurfaceWhiteBrush}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="12" SelectedIndex="0" VerticalContentAlignment="Center">
                             <ComboBoxItem Content="Direct"/>
                             <ComboBoxItem Content="Against PO"/>
                         </ComboBox>
@@ -203,8 +208,8 @@
                     <Border Grid.Row="1" Grid.Column="3" Style="{StaticResource FormInputBorder}">
                         <TextBox x:Name="TxtParcelNo" Style="{StaticResource FormInputBox}"/>
                     </Border>
-                    <Border Grid.Row="1" Grid.Column="4" Background="#EEF2FF" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,0">
-                        <TextBlock x:Name="TxtTaxModeBadge" Text="Tax Exclusive" Foreground="#4338CA" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Border Grid.Row="1" Grid.Column="4" Background="{StaticResource PrimaryContainerBrush}" BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="0,0,1,1" Padding="6,0">
+                        <TextBlock x:Name="TxtTaxModeBadge" Text="Tax Exclusive" Foreground="{StaticResource PrimaryDarkBrush}" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </Border>
 
                     <!-- Row 2: Pur. Type | More Options -->
@@ -212,13 +217,13 @@
                         <TextBlock Text="Pur. Type" Style="{StaticResource FormLabelText}"/>
                     </Border>
                     <Border Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Style="{StaticResource FormInputBorder}">
-                        <ComboBox x:Name="CmbPurType" BorderThickness="0" Background="#FFFFFF" FontSize="11.5" FontWeight="SemiBold" SelectedIndex="0" VerticalContentAlignment="Center">
+                        <ComboBox x:Name="CmbPurType" BorderThickness="0" Background="{StaticResource SurfaceWhiteBrush}" FontSize="11.5" FontWeight="SemiBold" SelectedIndex="0" VerticalContentAlignment="Center">
                             <ComboBoxItem Content="CR - CREDIT PURCHASE"/>
                             <ComboBoxItem Content="CA - CASH PURCHASE"/>
                         </ComboBox>
                     </Border>
                     <Border Grid.Row="2" Grid.Column="4" Style="{StaticResource FormInputBorder}" Padding="2">
-                        <Button Content="More Options &gt;&gt;" Background="#EEF2FF" Foreground="#4338CA" BorderBrush="#C7D2FE" BorderThickness="1" FontSize="11" FontWeight="Bold" Cursor="Hand" Click="AddItem_Click"/>
+                        <Button Content="More Options &gt;&gt;" Background="{StaticResource PrimaryContainerBrush}" Foreground="{StaticResource PrimaryDarkBrush}" BorderBrush="{StaticResource PrimaryBorderBrush}" BorderThickness="1" FontSize="11" FontWeight="Bold" Cursor="Hand" Click="AddItem_Click"/>
                     </Border>
 
                     <!-- Row 3: Dist Name (Read-Only, auto-filled from Distributor) -->
@@ -271,7 +276,7 @@
                     <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBox x:Name="TxtGrnNo" Style="{StaticResource FormInputBox}" IsReadOnly="True" Text="1"/></Border>
 
                     <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="GRN Date" Style="{StaticResource FormLabelText}"/></Border>
-                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource FormInputBorder}"><DatePicker x:Name="DpGrnDate" BorderThickness="0" Background="#FFFFFF" FontSize="11.5" VerticalContentAlignment="Center"/></Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource FormInputBorder}"><DatePicker x:Name="DpGrnDate" BorderThickness="0" Background="{StaticResource SurfaceWhiteBrush}" FontSize="11.5" VerticalContentAlignment="Center"/></Border>
 
                     <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="GRN Amount" Style="{StaticResource FormLabelText}"/></Border>
                     <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBox x:Name="TxtGrnAmount" Style="{StaticResource FormInputBox}" HorizontalContentAlignment="Right" IsReadOnly="True" Text="0.00"/></Border>
@@ -280,7 +285,7 @@
                     <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBox x:Name="TxtInvoiceNo" Style="{StaticResource FormInputBox}"/></Border>
 
                     <Border Grid.Row="4" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Invoice Date" Style="{StaticResource FormLabelText}"/></Border>
-                    <Border Grid.Row="4" Grid.Column="1" Style="{StaticResource FormInputBorder}"><DatePicker x:Name="DpInvoiceDate" BorderThickness="0" Background="#FFFFFF" FontSize="11.5" VerticalContentAlignment="Center"/></Border>
+                    <Border Grid.Row="4" Grid.Column="1" Style="{StaticResource FormInputBorder}"><DatePicker x:Name="DpInvoiceDate" BorderThickness="0" Background="{StaticResource SurfaceWhiteBrush}" FontSize="11.5" VerticalContentAlignment="Center"/></Border>
 
                     <Border Grid.Row="5" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Invoice Amt" Style="{StaticResource FormLabelText}"/></Border>
                     <Border Grid.Row="5" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBox x:Name="TxtInvoiceAmt" Style="{StaticResource FormInputBox}" HorizontalContentAlignment="Right" Text="0.00"/></Border>
@@ -323,273 +328,303 @@
                     <Border Grid.Row="6" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Rounded Off" Style="{StaticResource FormLabelText}"/></Border>
                     <Border Grid.Row="6" Grid.Column="1" Style="{StaticResource FormInputBorder}" BorderThickness="0,0,0,1"><TextBox x:Name="TxtRoundedOff" Style="{StaticResource FormInputBox}" HorizontalContentAlignment="Right" IsReadOnly="True" Text="0.00"/></Border>
                 </Grid>
+                </Grid>
             </Grid>
         </Border>
 
         <!-- ══════════════ ROW 1: BARCODE SCAN BAR + PURCHASE ITEMS DATAGRID ══════════════ -->
-        <Grid Grid.Row="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <!-- Barcode Scan & Quick Item Bar -->
-            <Border Grid.Row="0" Background="#EEF2FF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="8,5">
+        <Border Grid.Row="1" Background="{StaticResource SurfaceWhiteBrush}" BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="8" Margin="10,0,10,6">
+            <Grid>
+                <Border x:Name="PurchaseGridClipMask" Background="{StaticResource SurfaceWhiteBrush}" CornerRadius="7"/>
                 <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="240"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
+                    <Grid.OpacityMask>
+                        <VisualBrush Visual="{Binding ElementName=PurchaseGridClipMask}"/>
+                    </Grid.OpacityMask>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="Scan Barcode / Code:" Foreground="#1E1B4B" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <TextBox Grid.Column="1" x:Name="TxtScanBarcode" Height="27" Padding="7,3" BorderBrush="#4F46E5" BorderThickness="1.2"
-                             Background="#FFFFFF" Foreground="#0F172A" FontWeight="SemiBold" FontSize="12.5"
-                             PreviewKeyDown="TxtScanBarcode_PreviewKeyDown"/>
+                    <!-- Barcode Scan & Quick Item Bar -->
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="0,0,0,1" Padding="8,5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="240"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="2" Content="+ New Item (F2)" Background="#4F46E5" Foreground="#FFFFFF"
-                            FontWeight="Bold" FontSize="11.5" Height="27" Padding="12,0" Margin="10,0,0,0"
-                            BorderThickness="0" Cursor="Hand" Click="QuickAddItem_Click"/>
+                            <TextBlock Grid.Column="0" Text="Scan Barcode / Code:" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" x:Name="TxtScanBarcode" Height="27" Padding="7,3" BorderBrush="{StaticResource PrimaryBrush}" BorderThickness="1.2"
+                                     Background="{StaticResource SurfaceWhiteBrush}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12.5"
+                                     PreviewKeyDown="TxtScanBarcode_PreviewKeyDown"/>
 
-                    <Button Grid.Column="3" Content="Pick Item (F1)" Background="#FFFFFF" Foreground="#334155"
-                            BorderBrush="#CBD5E1" BorderThickness="1" FontWeight="SemiBold" FontSize="11.5" Height="27" Padding="10,0"
-                            Margin="6,0,0,0" Cursor="Hand" Click="AddItem_Click"/>
+                            <Button Grid.Column="2" Content="+ New Item (F2)" Background="{StaticResource PrimaryBrush}" Foreground="{StaticResource TextOnPrimaryBrush}"
+                                    FontWeight="Bold" FontSize="11.5" Height="27" Padding="12,0" Margin="10,0,0,0"
+                                    BorderThickness="0" Cursor="Hand" Click="QuickAddItem_Click"/>
 
-                    <Button Grid.Column="4" Content="Print Barcode (F8)" Background="#DBEAFE" Foreground="#1E40AF"
-                            BorderBrush="#93C5FD" BorderThickness="1" FontWeight="Bold" FontSize="11.5" Height="27" Padding="12,0"
-                            Margin="6,0,0,0" Cursor="Hand" Click="PrintBarcodes_Click"/>
+                            <Button Grid.Column="3" Content="Pick Item (F1)" Background="{StaticResource SurfaceWhiteBrush}" Foreground="{StaticResource TextPrimaryBrush}"
+                                    BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="1" FontWeight="SemiBold" FontSize="11.5" Height="27" Padding="10,0"
+                                    Margin="6,0,0,0" Cursor="Hand" Click="AddItem_Click"/>
 
-                    <TextBlock Grid.Column="5" Text="Scan branded barcode OR press F2 to add local shirt (auto-barcode + Size + HSN)"
-                               Foreground="#4338CA" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
+                            <Button Grid.Column="4" Content="Print Barcode (F8)" Background="{StaticResource PrimaryContainerBrush}" Foreground="{StaticResource PrimaryDarkBrush}"
+                                    BorderBrush="{StaticResource PrimaryBorderBrush}" BorderThickness="1" FontWeight="Bold" FontSize="11.5" Height="27" Padding="12,0"
+                                    Margin="6,0,0,0" Cursor="Hand" Click="PrintBarcodes_Click"/>
+
+                            <TextBlock Grid.Column="5" Text="Scan branded barcode OR press F2 to add local shirt (auto-barcode + Size + HSN)"
+                                       Foreground="{StaticResource PrimaryHoverBrush}" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </Border>
+
+                    <DataGrid Grid.Row="1" x:Name="GridPurchaseItems"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserSortColumns="False"
+                              CanUserReorderColumns="False"
+                              CanUserResizeColumns="False"
+                              HeadersVisibility="Column"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              AlternatingRowBackground="{StaticResource SurfaceBgBrush}"
+                              AlternationCount="2"
+                              Background="{StaticResource SurfaceWhiteBrush}"
+                              BorderThickness="0"
+                              GridLinesVisibility="All"
+                              HorizontalGridLinesBrush="{StaticResource BorderSubtleBrush}"
+                              VerticalGridLinesBrush="{StaticResource BorderSubtleBrush}"
+                              RowHeight="27"
+                              FontSize="12.5"
+                              Foreground="{StaticResource TextPrimaryBrush}"
+                              SelectionUnit="Cell"
+                              SelectionMode="Single"
+                              PreviewKeyDown="GridPurchaseItems_PreviewKeyDown"
+                              BeginningEdit="GridPurchaseItems_BeginningEdit"
+                              CellEditEnding="GridPurchaseItems_CellEditEnding">
+                        <DataGrid.Resources>
+                            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{StaticResource PrimaryColor}"/>
+                            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{StaticResource TextOnPrimaryColor}"/>
+                            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="{StaticResource PrimaryColor}"/>
+                            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{StaticResource TextOnPrimaryColor}"/>
+                        </DataGrid.Resources>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Sno" Binding="{Binding Sno}" ElementStyle="{StaticResource CenterCellText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="38" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Code" Binding="{Binding Code, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource CenterCellText}" Width="62"/>
+                            <DataGridTextColumn Header="Barcode" Binding="{Binding Barcode}" ElementStyle="{StaticResource CenterCellText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="90" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" CellStyle="{StaticResource DisableOnBlankCell}" Width="*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Size" Binding="{Binding Size}" ElementStyle="{StaticResource CenterCellText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="48"/>
+                            <DataGridTextColumn Header="HSN" Binding="{Binding HsnCode}" ElementStyle="{StaticResource CenterCellText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="64"/>
+                            <DataGridTextColumn Header="Qty" Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="48"/>
+                            <DataGridTextColumn Header="Free" Binding="{Binding Free, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="46"/>
+                            <DataGridTextColumn Header="Pur.Rate" Binding="{Binding PurRate, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="70"/>
+                            <DataGridTextColumn Header="MRP" Binding="{Binding Mrp, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="64"/>
+                            <DataGridTextColumn Header="Selling" Binding="{Binding Selling, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="66"/>
+                            <DataGridTextColumn Header="Tax" Binding="{Binding GstPct, StringFormat='{}{0:0.##}%'}" ElementStyle="{StaticResource HideOnBlankCenterText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="52" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="72" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="NetAmt" Binding="{Binding NetAmt, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="76" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="" CellStyle="{StaticResource DisableOnBlankCell}" Width="30">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Background="Transparent" BorderThickness="0"
+                                                Cursor="Hand" Padding="3"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                ToolTip="Remove Item"
+                                                Click="DeleteRow_Click">
+                                            <Path Stroke="{StaticResource DangerBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                  Data="M 3,6 L 21,6 M 8,6 L 8,4 C 8,3.4 8.4,3 9,3 L 15,3 C 15.6,3 16,3.4 16,4 L 16,6 M 19,6 L 18,20 C 18,20.6 17.6,21 17,21 L 7,21 C 6.4,21 6,20.6 6,20 L 5,6 M 10,11 L 10,17 M 14,11 L 14,17"
+                                                  Width="13" Height="13" Stretch="Uniform"/>
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsBlank}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </Grid>
-            </Border>
-
-            <DataGrid Grid.Row="1" x:Name="GridPurchaseItems"
-                      AutoGenerateColumns="False"
-                      CanUserAddRows="False"
-                      CanUserSortColumns="False"
-                      CanUserReorderColumns="False"
-                      CanUserResizeColumns="False"
-                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                      Background="#FFFFFF"
-                      BorderThickness="0"
-                      GridLinesVisibility="All"
-                      HorizontalGridLinesBrush="#E2E8F0"
-                      VerticalGridLinesBrush="#E2E8F0"
-                      RowHeight="27"
-                      FontSize="12.5"
-                      Foreground="#0F172A"
-                      SelectionUnit="Cell"
-                      SelectionMode="Single"
-                      PreviewKeyDown="GridPurchaseItems_PreviewKeyDown"
-                      BeginningEdit="GridPurchaseItems_BeginningEdit"
-                      CellEditEnding="GridPurchaseItems_CellEditEnding">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Sno" Binding="{Binding Sno}" ElementStyle="{StaticResource CenterCellText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="38" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="Code" Binding="{Binding Code, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource CenterCellText}" Width="62"/>
-                    <DataGridTextColumn Header="Barcode" Binding="{Binding Barcode}" ElementStyle="{StaticResource CenterCellText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="90" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" CellStyle="{StaticResource DisableOnBlankCell}" Width="*" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="Size" Binding="{Binding Size}" ElementStyle="{StaticResource CenterCellText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="48"/>
-                    <DataGridTextColumn Header="HSN" Binding="{Binding HsnCode}" ElementStyle="{StaticResource CenterCellText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="64"/>
-                    <DataGridTextColumn Header="Qty" Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="48"/>
-                    <DataGridTextColumn Header="Free" Binding="{Binding Free, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="46"/>
-                    <DataGridTextColumn Header="Pur.Rate" Binding="{Binding PurRate, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="70"/>
-                    <DataGridTextColumn Header="MRP" Binding="{Binding Mrp, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="64"/>
-                    <DataGridTextColumn Header="Selling" Binding="{Binding Selling, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="66"/>
-                    <DataGridTextColumn Header="Tax" Binding="{Binding GstPct, StringFormat='{}{0:0.##}%'}" ElementStyle="{StaticResource HideOnBlankCenterText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="52" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="72" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="NetAmt" Binding="{Binding NetAmt, StringFormat='{}{0:F2}'}" ElementStyle="{StaticResource HideOnBlankText}" CellStyle="{StaticResource DisableOnBlankCell}" Width="76" IsReadOnly="True"/>
-                    <DataGridTemplateColumn Header="" CellStyle="{StaticResource DisableOnBlankCell}" Width="30">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Button Content="✕" Background="Transparent" Foreground="#EF4444" BorderThickness="0"
-                                        FontWeight="Bold" FontSize="11" Cursor="Hand" Padding="0"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                                        Click="DeleteRow_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsBlank}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                </DataGrid.Columns>
-            </DataGrid>
-        </Grid>
+            </Grid>
+        </Border>
 
         <!-- ══════════════ ROW 2: LOWER SUMMARY STRIP + NARRATION ══════════════ -->
-        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#94A3B8" BorderThickness="0,1,0,1">
-            <StackPanel>
+        <Border Grid.Row="2" Background="{StaticResource SurfaceWhiteBrush}" BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="8" Margin="10,0,10,6">
+            <Grid>
+                <Border x:Name="SummaryClipMask" Background="{StaticResource SurfaceWhiteBrush}" CornerRadius="7"/>
                 <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="220"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="210"/>
-                        <ColumnDefinition Width="170"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Left Cost/Stock Mini Grid -->
-                    <Grid Grid.Column="0" Background="#EEF2FF">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="80"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="24"/>
-                            <RowDefinition Height="24"/>
-                            <RowDefinition Height="24"/>
-                        </Grid.RowDefinitions>
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="ROI%" Style="{StaticResource FormLabelText}"/></Border>
-                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtRoi" Text="0.00" VerticalAlignment="Center" Margin="6,0" FontSize="11.5"/></Border>
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Land Cost" Style="{StaticResource FormLabelText}"/></Border>
-                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtLandCost" Text="0.00" VerticalAlignment="Center" Margin="6,0" FontSize="11.5"/></Border>
-                        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Cur.Stock" Style="{StaticResource FormLabelText}"/></Border>
-                        <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtCurStock" Text="0" VerticalAlignment="Center" Margin="6,0" FontSize="11.5"/></Border>
-                    </Grid>
-
-                    <!-- Center Tax Info -->
-                    <Grid Grid.Column="1" Background="#F8FAFC">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="24"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <Grid Grid.Row="0" Background="#EEF2FF">
+                    <Grid.OpacityMask>
+                        <VisualBrush Visual="{Binding ElementName=SummaryClipMask}"/>
+                    </Grid.OpacityMask>
+                    <StackPanel>
+                        <Grid>
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="210"/>
+                                <ColumnDefinition Width="170"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Left Cost/Stock Mini Grid -->
+                            <Grid Grid.Column="0" Background="{StaticResource SurfaceAltBrush}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="ROI%" Style="{StaticResource FormLabelText}"/></Border>
+                                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtRoi" Text="0.00" VerticalAlignment="Center" Margin="6,0" FontSize="11.5"/></Border>
+                                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Land Cost" Style="{StaticResource FormLabelText}"/></Border>
+                                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtLandCost" Text="0.00" VerticalAlignment="Center" Margin="6,0" FontSize="11.5"/></Border>
+                                <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Cur.Stock" Style="{StaticResource FormLabelText}"/></Border>
+                                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtCurStock" Text="0" VerticalAlignment="Center" Margin="6,0" FontSize="11.5"/></Border>
+                            </Grid>
+
+                            <!-- Center Tax Info -->
+                            <Grid Grid.Column="1" Background="{StaticResource SurfaceBgBrush}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Grid Grid.Row="0" Background="{StaticResource SurfaceAltBrush}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Tax%" Style="{StaticResource FormLabelText}"/></Border>
+                                    <Border Grid.Column="1" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Goods Tax" Style="{StaticResource FormLabelText}"/></Border>
+                                    <Border Grid.Column="2" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Other Tax" Style="{StaticResource FormLabelText}"/></Border>
+                                </Grid>
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtSummaryTaxPct" Text="0%" VerticalAlignment="Center" Margin="6,0" FontSize="12"/></Border>
+                                    <Border Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtSummaryGoodsTax" Text="0.00" VerticalAlignment="Center" Margin="6,0" FontSize="12"/></Border>
+                                    <Border Grid.Column="2" Style="{StaticResource FormInputBorder}"><TextBlock Text="0.00" VerticalAlignment="Center" Margin="6,0" FontSize="12"/></Border>
+                                </Grid>
+                            </Grid>
+
+                            <!-- Total Qty / FQ -->
+                            <Grid Grid.Column="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="105"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Total Lcost" Style="{StaticResource FormLabelText}"/></Border>
+                                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtTotalLcost" Text="0.00" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold"/></Border>
+                                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Total Qty" Style="{StaticResource FormLabelText}"/></Border>
+                                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtTotalQty" Text="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" FontWeight="Bold"/></Border>
+                                <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Total FQ" Style="{StaticResource FormLabelText}"/></Border>
+                                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtTotalFq" Text="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold"/></Border>
+                            </Grid>
+
+                            <!-- Final Total / Out.Amt / Cr.Days -->
+                            <Grid Grid.Column="3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="75"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource PrimaryBrush}" BorderBrush="{StaticResource PrimaryHoverBrush}" BorderThickness="0,0,1,1" Padding="6,0">
+                                    <TextBlock Text="Total" Foreground="{StaticResource TextOnPrimaryBrush}" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource PrimaryContainerBrush}" BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="0,0,0,1" Padding="6,0">
+                                    <TextBlock x:Name="TxtFinalTotal" Text="0.00" Foreground="{StaticResource PrimaryDarkBrush}" FontWeight="Black" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Out.Amt" Style="{StaticResource FormLabelText}"/></Border>
+                                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource FormInputBorder}" BorderThickness="0,0,0,1"><TextBlock x:Name="TxtOutAmt" Text="0.00" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold"/></Border>
+                                <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Cr.Days" Style="{StaticResource FormLabelText}"/></Border>
+                                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource FormInputBorder}" BorderThickness="0,0,0,1"><TextBox x:Name="TxtCrDays" Style="{StaticResource FormInputBox}" HorizontalContentAlignment="Right" Text="0"/></Border>
+                            </Grid>
+                        </Grid>
+
+                        <!-- Narration Row -->
+                        <Grid Height="28" Background="{StaticResource SurfaceAltBrush}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="85"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Tax%" Style="{StaticResource FormLabelText}"/></Border>
-                            <Border Grid.Column="1" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Goods Tax" Style="{StaticResource FormLabelText}"/></Border>
-                            <Border Grid.Column="2" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Other Tax" Style="{StaticResource FormLabelText}"/></Border>
+                            <Border Grid.Column="0" BorderBrush="{StaticResource BorderDefaultBrush}" BorderThickness="0,0,1,0" Padding="6,0">
+                                <TextBlock Text="Narration :" Style="{StaticResource FormLabelText}"/>
+                            </Border>
+                            <TextBox Grid.Column="1" x:Name="TxtNarration" Style="{StaticResource FormInputBox}"/>
                         </Grid>
-                        <Grid Grid.Row="1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtSummaryTaxPct" Text="0%" VerticalAlignment="Center" Margin="6,0" FontSize="12"/></Border>
-                            <Border Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtSummaryGoodsTax" Text="0.00" VerticalAlignment="Center" Margin="6,0" FontSize="12"/></Border>
-                            <Border Grid.Column="2" Style="{StaticResource FormInputBorder}"><TextBlock Text="0.00" VerticalAlignment="Center" Margin="6,0" FontSize="12"/></Border>
-                        </Grid>
-                    </Grid>
-
-                    <!-- Total Qty / FQ -->
-                    <Grid Grid.Column="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="105"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="24"/>
-                            <RowDefinition Height="24"/>
-                            <RowDefinition Height="24"/>
-                        </Grid.RowDefinitions>
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Total Lcost" Style="{StaticResource FormLabelText}"/></Border>
-                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtTotalLcost" Text="0.00" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold"/></Border>
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Total Qty" Style="{StaticResource FormLabelText}"/></Border>
-                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtTotalQty" Text="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" FontWeight="Bold"/></Border>
-                        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Total FQ" Style="{StaticResource FormLabelText}"/></Border>
-                        <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource FormInputBorder}"><TextBlock x:Name="TxtTotalFq" Text="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold"/></Border>
-                    </Grid>
-
-                    <!-- Final Total / Out.Amt / Cr.Days -->
-                    <Grid Grid.Column="3">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="75"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="24"/>
-                            <RowDefinition Height="24"/>
-                            <RowDefinition Height="24"/>
-                        </Grid.RowDefinitions>
-                        <Border Grid.Row="0" Grid.Column="0" Background="#4F46E5" BorderBrush="#4338CA" BorderThickness="0,0,1,1" Padding="6,0">
-                            <TextBlock Text="Total" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
-                        </Border>
-                        <Border Grid.Row="0" Grid.Column="1" Background="#EFF6FF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="6,0">
-                            <TextBlock x:Name="TxtFinalTotal" Text="0.00" Foreground="#DC2626" FontWeight="Black" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Border>
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Out.Amt" Style="{StaticResource FormLabelText}"/></Border>
-                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource FormInputBorder}" BorderThickness="0,0,0,1"><TextBlock x:Name="TxtOutAmt" Text="0.00" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold"/></Border>
-                        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FormLabelBorder}"><TextBlock Text="Cr.Days" Style="{StaticResource FormLabelText}"/></Border>
-                        <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource FormInputBorder}" BorderThickness="0,0,0,1"><TextBox x:Name="TxtCrDays" Style="{StaticResource FormInputBox}" HorizontalContentAlignment="Right" Text="0"/></Border>
-                    </Grid>
+                    </StackPanel>
                 </Grid>
-
-                <!-- Narration Row -->
-                <Grid Height="28" Background="#EEF2FF">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="85"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" BorderBrush="#CBD5E1" BorderThickness="0,0,1,0" Padding="6,0">
-                        <TextBlock Text="Narration :" Style="{StaticResource FormLabelText}"/>
-                    </Border>
-                    <TextBox Grid.Column="1" x:Name="TxtNarration" Style="{StaticResource FormInputBox}"/>
-                </Grid>
-            </StackPanel>
+            </Grid>
         </Border>
 
         <!-- ══════════════ ROW 3: BOTTOM FUNCTION KEYS TOOLBAR ══════════════ -->
-        <Border Grid.Row="3" Background="#FFFFFF" Padding="4,6">
+        <Border Grid.Row="3" Background="Transparent" Margin="8,0,8,8" Padding="0">
             <UniformGrid Columns="8" Rows="1">
                 <Button Style="{StaticResource FKeyBtn}" Click="AddItem_Click">
                     <StackPanel>
-                        <TextBlock Text="F1" Foreground="#4F46E5" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Add Item" Foreground="#334155" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="F1" Foreground="{StaticResource PrimaryBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Add Item" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource FKeyBtn}" Click="NewPurchase_Click">
                     <StackPanel>
-                        <TextBlock Text="F3" Foreground="#4F46E5" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
-                        <TextBlock Text="New" Foreground="#334155" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="F3" Foreground="{StaticResource PrimaryBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="New" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource FKeyBtn}" Click="ViewPurchases_Click">
                     <StackPanel>
-                        <TextBlock Text="F5" Foreground="#4F46E5" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
-                        <TextBlock Text="View" Foreground="#334155" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="F5" Foreground="{StaticResource PrimaryBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="View" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource FKeyBtn}" Click="SavePurchase_Click">
                     <StackPanel>
-                        <TextBlock Text="F6" Foreground="#10B981" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Save" Foreground="#10B981" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="F6" Foreground="{StaticResource PrimaryHoverBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Save" Foreground="{StaticResource PrimaryHoverBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource FKeyBtn}" Click="ToggleTaxInclusive_Click">
                     <StackPanel>
-                        <TextBlock Text="F7" Foreground="#4F46E5" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
-                        <TextBlock x:Name="TxtTaxBtnLabel" Text="TaxInclusive" Foreground="#334155" FontSize="10.5" HorizontalAlignment="Center"/>
+                        <TextBlock Text="F7" Foreground="{StaticResource PrimaryBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="TxtTaxBtnLabel" Text="TaxInclusive" Foreground="{StaticResource TextPrimaryBrush}" FontSize="10.5" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource FKeyBtn}" Click="AddItem_Click">
                     <StackPanel>
-                        <TextBlock Text="F9" Foreground="#4F46E5" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
-                        <TextBlock Text="ItemMaster" Foreground="#334155" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="F9" Foreground="{StaticResource PrimaryBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="ItemMaster" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource FKeyBtn}" Click="NewPurchase_Click">
                     <StackPanel>
-                        <TextBlock Text="F10" Foreground="#EF4444" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Cancel" Foreground="#EF4444" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="F10" Foreground="{StaticResource DangerBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Cancel" Foreground="{StaticResource DangerBrush}" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource FKeyBtn}" Click="ClosePurchase_Click">
                     <StackPanel>
-                        <TextBlock Text="F12" Foreground="#475569" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Close" Foreground="#334155" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="F12" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Close" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </UniformGrid>

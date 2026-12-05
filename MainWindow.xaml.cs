@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -21,6 +22,7 @@ public partial class MainWindow : Window
 
     // Track only screens that have been opened by the user
     private readonly List<UserControl> _openedScreens = [];
+    private bool _allowClose;
 
     // Helper representation for a navigation stop (screen + specific bill index if SalesBill)
     private readonly record struct NavStop(UserControl Screen, int BillIndex = -1);
@@ -103,8 +105,22 @@ public partial class MainWindow : Window
         };
         TopNav.AvatarClicked += (s, e) => MessageBox.Show("User: Nawaz (Admin / Manager)\nTerminal: #1 (Main Register)", "User Profile", MessageBoxButton.OK, MessageBoxImage.Information);
 
+        // Wire Exit Confirmation overlay
+        ExitOverlay.ExitConfirmed += () =>
+        {
+            _allowClose = true;
+            Close();
+        };
+
         // Start on Dashboard (HomePage)
         NavigateTo(_dashboardScreen);
+    }
+
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        if (_allowClose) return;
+        e.Cancel = true;
+        ExitOverlay.Show();
     }
 
     public void NavigateTo(UserControl screen)
@@ -134,6 +150,9 @@ public partial class MainWindow : Window
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (ExitOverlay.Visibility == Visibility.Visible)
+            return;
+
         // Ctrl + F opens/toggles Business Report -> Sales Report overlay
         if (e.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
         {

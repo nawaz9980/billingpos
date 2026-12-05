@@ -179,7 +179,7 @@
 
                 <!-- Row 4: Bottom F-Key Toolbar -->
                 <Border Grid.Row="4" Background="#F1F5F9" Padding="6,4">
-                    <UniformGrid Rows="1" Columns="8">
+                    <UniformGrid Rows="1" Columns="7">
                         <Button Style="{StaticResource FKeyBtn}" Click="Help_Click">
                             <StackPanel>
                                 <TextBlock Text="F1" Foreground="#4F46E5" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
@@ -214,12 +214,6 @@
                             <StackPanel>
                                 <TextBlock Text="F7" Foreground="#4F46E5" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
                                 <TextBlock Text="Clear" Foreground="#334155" FontSize="11" HorizontalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="BtnDelete" Style="{StaticResource FKeyBtn}" IsEnabled="False" Click="Delete_Click">
-                            <StackPanel>
-                                <TextBlock Text="F10" Foreground="#EF4444" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Delete" Foreground="#EF4444" FontSize="11" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource FKeyBtn}" Click="Close_Click">

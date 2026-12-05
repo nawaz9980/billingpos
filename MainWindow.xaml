@@ -7,7 +7,8 @@
         MinHeight="640" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
-        Background="#F8FAFC"
+        Background="{StaticResource SurfaceBgBrush}"
+        Closing="Window_Closing"
         PreviewKeyDown="Window_PreviewKeyDown">
 
     <Grid>
@@ -26,5 +27,8 @@
 
         <!-- MODAL OVERLAY CONTAINER (keeps previous screen visible underneath) -->
         <ContentControl Grid.Row="1" x:Name="ModalOverlayFrame" Visibility="Collapsed"/>
+
+        <!-- APP EXIT CONFIRMATION OVERLAY -->
+        <components:ExitConfirmOverlay Grid.RowSpan="2" x:Name="ExitOverlay" Visibility="Collapsed"/>
     </Grid>
 </Window>

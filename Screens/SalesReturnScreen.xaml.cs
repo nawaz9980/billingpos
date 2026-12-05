@@ -251,23 +251,41 @@ public partial class SalesReturnScreen : UserControl
         }
 
         decimal.TryParse(TxtTotalRefund.Text, out decimal totalRefund);
+        if (RbRefundCreditNote.IsChecked == true)
+        {
+            SaveReturnRecord(new PaymentResult
+            {
+                TenderType = "Credit Note",
+                AmountDue = totalRefund,
+                ShouldPrint = false
+            });
+            return;
+        }
+
         ReturnTenderOverlay.Show($"RTN-{_loadedBill.BillNo}", totalRefund, selectedItems.Count, returnMode: true);
     }
 
     private void OnReturnPaymentConfirmed(PaymentResult payment)
+    {
+        SaveReturnRecord(payment);
+    }
+
+    private void SaveReturnRecord(PaymentResult payment)
     {
         if (_loadedBill == null) return;
 
         var selectedItems = _returnItems.Where(r => r.IsSelected && r.ReturnQty > 0).ToList();
         decimal totalRefund = payment.AmountDue;
         string reason = (CmbReturnReason.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Customer Return";
+        bool isCreditNote = string.Equals(payment.TenderType, "Credit Note", StringComparison.OrdinalIgnoreCase);
+
         // Save return without printing (No thermal print in Sales Return)
         string savedReturnNo = BillHistoryStore.AddBill(
             "RTN",
             totalRefund,
             _loadedBill.Customer,
             false,
-            "RRN",
+            isCreditNote ? "Credit Note" : "RRN",
             selectedItems.Select(r => new SavedBillItem
             {
                 Code = r.Code,
@@ -288,12 +306,24 @@ public partial class SalesReturnScreen : UserControl
             DatabaseService.RestoreStock(item.Code, item.ReturnQty);
         }
 
-        string rrnInfo = string.IsNullOrWhiteSpace(payment.Rrn) ? "" : $"\nRRN: {payment.Rrn}";
-        MessageBox.Show(
-            $"Sales Return Saved!\nReturn Bill: {savedReturnNo}\nReturned Items: {selectedItems.Count}\nRefund Total: Rs. {totalRefund:F2}\nTender: {payment.TenderType}{rrnInfo}\nReason: {reason}",
-            "Return Saved",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        if (isCreditNote)
+        {
+            DatabaseService.CreateCreditNote(savedReturnNo, _loadedBill.CustCode, _loadedBill.Customer, string.Empty, totalRefund);
+            MessageBox.Show(
+                $"Credit Note Created!\nReturn Bill: {savedReturnNo}\nCustomer: {_loadedBill.Customer}\nCredit Balance: Rs. {totalRefund:F2}\nReason: {reason}\n\nCustomer can use this credit automatically as Advance(-) in Sales Bill.",
+                "Credit Note Saved",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        else
+        {
+            string rrnInfo = string.IsNullOrWhiteSpace(payment.Rrn) ? "" : $"\nRRN: {payment.Rrn}";
+            MessageBox.Show(
+                $"Sales Return Saved!\nReturn Bill: {savedReturnNo}\nReturned Items: {selectedItems.Count}\nRefund Total: Rs. {totalRefund:F2}\nTender: {payment.TenderType}{rrnInfo}\nReason: {reason}",
+                "Return Saved",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
 
         ClearReturnState();
     }
